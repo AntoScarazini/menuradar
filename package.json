@@ -1,0 +1,15 @@
+{
+  "name": "menuradar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Prospección de negocios y menús digitales",
+  "scripts": {
+    "test": "node --test tests/unit/*.test.js",
+    "e2e": "node tests/e2e/run-all.mjs"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.9",
+    "leaflet": "^1.9.4",
+    "qrcode-generator": "^1.4.4"
+  }
+}
