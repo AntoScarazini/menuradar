@@ -75,3 +75,16 @@ test('renderMenuHtml acepta solo fotos en data:image', () => {
   assert.ok(!html.includes('javascript:alert'));
   assert.ok(html.includes('data:image/jpeg;base64,AAAA'));
 });
+
+const { parsePrice } = require('../../js/core/menu.js');
+test('parsePrice entiende formatos latinos', () => {
+  assert.equal(parsePrice('2500'), 2500);
+  assert.equal(parsePrice('2.500'), 2500);
+  assert.equal(parsePrice('1.250.000'), 1250000);
+  assert.equal(parsePrice('3,50'), 3.5);
+  assert.equal(parsePrice('1.234,5'), 1234.5);
+  assert.equal(parsePrice('3.5'), 3.5);
+  assert.equal(parsePrice('$ 12'), 12);
+  assert.equal(parsePrice(''), '');
+  assert.equal(parsePrice('abc'), '');
+});

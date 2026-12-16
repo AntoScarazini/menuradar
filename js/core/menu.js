@@ -66,6 +66,15 @@
     return (v < 0 ? '-' : '') + cur + (cur.length > 1 ? ' ' : '') + grouped + (dec ? ',' + dec : '');
   }
 
+  function parsePrice(raw) {
+    let s = String(raw == null ? '' : raw).replace(/[^\d.,-]/g, '');
+    if (!/\d/.test(s)) return '';
+    if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+    else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+    const n = Number(s);
+    return isNaN(n) ? '' : n;
+  }
+
   function slugify(s) {
     const out = String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '')
       .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
@@ -77,5 +86,5 @@
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   }
 
-  return { newMenu, newItem, newCategory, sampleMenuFor, formatPrice, slugify, escapeHtml, uid };
+  return { newMenu, newItem, newCategory, sampleMenuFor, formatPrice, parsePrice, slugify, escapeHtml, uid };
 });
