@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MenuRadar · Prospección y menús digitales</title>
+<meta name="description" content="Encuentra restaurantes, heladerías y cafeterías en un mapa, dales seguimiento y crea su menú digital con QR.">
+<meta name="theme-color" content="#0b0b0d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23ff2d3d'/%3E%3Ccircle cx='16' cy='16' r='9' fill='none' stroke='white' stroke-width='2.5'/%3E%3Ccircle cx='16' cy='16' r='3' fill='white'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+<div class="shell">
+  <nav class="rail" aria-label="Secciones">
+    <a class="rail-logo" href="#prospeccion" aria-label="MenuRadar">
+      <svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 12 18 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="2.4" fill="currentColor"/></svg>
+    </a>
+    <button class="rail-btn" data-view="prospeccion" title="Prospección">
+      <svg viewBox="0 0 24 24"><path d="M12 21s-7-6.1-7-11.5A7 7 0 0 1 19 9.5C19 14.9 12 21 12 21Z"/><circle cx="12" cy="9.5" r="2.5"/></svg><span>Mapa</span>
+    </button>
+    <button class="rail-btn" data-view="prospectos" title="Prospectos">
+      <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h6"/><circle cx="18" cy="17" r="3"/></svg><span>Prospectos</span>
+    </button>
+    <button class="rail-btn" data-view="menus" title="Menús">
+      <svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Menús</span>
+    </button>
+    <button class="rail-btn" data-view="ajustes" title="Ajustes">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Ajustes</span>
+    </button>
+  </nav>
+
+  <main class="views">
+    <!-- PROSPECCIÓN -->
+    <section id="view-prospeccion" class="view" hidden>
+      <aside class="panel">
+        <header class="brand">
+          <p class="crumb">MenuRadar / Prospección</p>
+          <h1>MenuRadar<span>.</span></h1>
+          <p class="brand-sub">Encuentra negocios que todavía no tienen menú digital.</p>
+        </header>
+
+        <div class="step">
+          <h2><b>1</b> Define el objetivo</h2>
+          <p class="lbl">Tipo de negocio</p>
+          <div class="cats" id="cats"></div>
+          <p class="lbl">Lugar</p>
+          <button class="picked" id="place-picked" type="button">Busca una ciudad o barrio en el mapa</button>
+        </div>
+
+        <div class="step">
+          <h2><b>2</b> Alcance</h2>
+          <div class="seg" id="scope" role="radiogroup">
+            <button data-scope="localidad" role="radio">Toda la localidad</button>
+            <button data-scope="vista" role="radio">Lo que veo</button>
+            <button data-scope="radio" role="radio">Radio</button>
+          </div>
+          <div class="radii" id="radii" hidden>
+            <button data-r="500">500 m</button><button data-r="1000">1 km</button><button data-r="2000">2 km</button><button data-r="5000">5 km</button>
+          </div>
+          <p class="hint" id="scope-hint"></p>
+        </div>
+
+        <button class="go" id="map-go" type="button">
+          <svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8-8-2Z"/></svg>
+          <span>Mapear oportunidades</span>
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </button>
+        <p class="msg" id="search-msg" role="status" aria-live="polite"></p>
+
+        <div class="results" id="results" hidden>
+          <h2><b>3</b> Oportunidades</h2>
+          <p class="sum" id="result-sum"></p>
+          <ol class="rlist" id="result-list"></ol>
+        </div>
+        <p class="credits">Datos de negocios: © colaboradores de OpenStreetMap.</p>
+      </aside>
+
+      <div class="mapwrap">
+        <div id="map" aria-label="Mapa de negocios"></div>
+
+        <div class="ov ov-search">
+          <form id="place-form" autocomplete="off">
+            <label for="place-q">Explorar el mapa</label>
+            <div class="sbox">
+              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input id="place-q" type="search" placeholder="Ciudad, barrio o dirección" enterkeyhint="search">
+              <button id="place-go" type="submit">Ir al lugar</button>
+            </div>
+          </form>
+          <ul class="place-opts" id="place-opts" hidden></ul>
+          <p class="msg small" id="place-msg"></p>
+        </div>
+
+        <div class="ov ov-cover" id="cover" hidden>
+          <p class="eyebrow">Cobertura</p>
+          <h2 id="cover-title"></h2>
+          <p id="cover-sub"></p>
+        </div>
+
+        <div class="ov ov-gauge" id="gauge" hidden>
+          <svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="18" class="g-bg"/><circle cx="22" cy="22" r="18" class="g-fg" id="gauge-arc" pathLength="100"/></svg>
+          <div><b id="gauge-val">0%</b><span>potencial alto</span></div>
+        </div>
+
+        <article class="ov biz-card" id="biz-card" hidden></article>
+      </div>
+    </section>
+
+    <!-- PROSPECTOS -->
+    <section id="view-prospectos" class="view page" hidden></section>
+    <!-- MENÚS -->
+    <section id="view-menus" class="view page" hidden></section>
+    <!-- AJUSTES -->
+    <section id="view-ajustes" class="view page" hidden></section>
+  </main>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<div class="dlg" id="dlg" hidden>
+  <div class="dlg-box" role="dialog" aria-modal="true" aria-labelledby="dlg-msg">
+    <p id="dlg-msg"></p>
+    <div class="dlg-actions"><button class="btn" id="dlg-no">Cancelar</button><button class="btn primary" id="dlg-ok">Aceptar</button></div>
+  </div>
+</div>
+
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="js/core/categories.js"></script>
+<script src="js/core/overpass.js"></script>
+<script src="js/core/geocode.js"></script>
+<script src="js/core/score.js"></script>
+<script src="js/core/whatsapp.js"></script>
+<script src="js/core/store.js"></script>
+<script src="js/core/menu.js"></script>
+<script src="js/core/export.js"></script>
+<script src="js/ui/prospect-view.js"></script>
+<script src="js/ui/app.js"></script>
+</body>
+</html>

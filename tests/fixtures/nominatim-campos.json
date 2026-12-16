@@ -1,0 +1,4 @@
+[
+  {"place_id":9267157,"licence":"Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright","osm_type":"relation","osm_id":298038,"lat":"-22.6929855","lon":"-45.5184918","category":"boundary","type":"administrative","place_rank":16,"importance":0.5464549536190421,"addresstype":"municipality","name":"Campos do Jordão","display_name":"Campos do Jordão, São Paulo, Região Sudeste, Brasil","boundingbox":["-22.7971684","-22.5895360","-45.6763136","-45.3994351"]},
+  {"place_id":9250544,"licence":"Data © OpenStreetMap contributors, ODbL 1.0. http://osm.org/copyright","osm_type":"relation","osm_id":5349593,"lat":"-22.7382990","lon":"-45.5903769","category":"boundary","type":"administrative","place_rank":18,"importance":0.5464549536190421,"addresstype":"town","name":"Campos do Jordão","display_name":"Campos do Jordão, São Paulo, Região Sudeste, Brasil","boundingbox":["-22.7971684","-22.5895360","-45.6763136","-45.3994351"]}
+]
