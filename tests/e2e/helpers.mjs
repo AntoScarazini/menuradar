@@ -26,8 +26,8 @@ export function startServer() {
 const TILE = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64');
 
 /* Página con red simulada: mapas, lugares y negocios. overpass(body) => {status, json} */
-export async function openApp(browser, server, { viewport = { width: 1440, height: 900 }, overpass, realTiles = false, hash = '#prospeccion' } = {}) {
-  const context = await browser.newContext({ viewport, acceptDownloads: true });
+export async function openApp(browser, server, { viewport = { width: 1440, height: 900 }, overpass, realTiles = false, hash = '#prospeccion', scale = 1 } = {}) {
+  const context = await browser.newContext({ viewport, acceptDownloads: true, deviceScaleFactor: scale });
   const page = await context.newPage();
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));
