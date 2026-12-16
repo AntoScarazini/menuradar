@@ -71,27 +71,42 @@
     return out;
   }
 
+  /* Pide y lee la respuesta con un tiempo máximo: un servidor mudo no debe colgar la búsqueda. */
+  function timedJson(fetchImpl, url, init, ms) {
+    const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    let timer;
+    const timeout = new Promise((_, fail) => {
+      timer = setTimeout(() => { if (ctrl) ctrl.abort(); fail(new Error('timeout')); }, ms);
+    });
+    const work = (async () => {
+      const res = await fetchImpl(url, Object.assign({}, init, ctrl ? { signal: ctrl.signal } : {}));
+      return res.ok ? { ok: true, json: await res.json() } : { ok: false, status: res.status };
+    })();
+    return Promise.race([work, timeout]).finally(() => clearTimeout(timer));
+  }
+
   async function fetchBusinesses(catIds, area, opts = {}) {
     const fetchImpl = opts.fetchImpl || ((...a) => fetch(...a));
     const endpoints = opts.endpoints || ENDPOINTS;
+    const ms = opts.timeoutMs || 70000;
     const body = 'data=' + encodeURIComponent(buildQuery(catIds, area));
     for (const url of endpoints) {
       try {
-        const res = await fetchImpl(url, {
+        const r = await timedJson(fetchImpl, url, {
           method: 'POST', body,
           headers: { 'Content-Type': 'application/x-www-form-urlencoded' }
-        });
-        if (!res.ok) continue;
-        const json = await res.json();
+        }, ms);
+        if (!r.ok) continue;
+        const json = r.json;
         const raw = (json && json.elements) || [];
         if (!raw.length && /error/i.test(json.remark || '')) continue;
         return { items: parseResponse(json), truncated: raw.length >= LIMIT };
       } catch (e) {
-        /* servidor caído o respuesta inválida: probar el siguiente */
+        /* servidor caído, mudo o respuesta inválida: probar el siguiente */
       }
     }
     throw new Error(BUSY);
   }
 
-  return { buildQuery, parseResponse, fetchBusinesses, OVERPASS_ENDPOINTS: ENDPOINTS, RESULT_LIMIT: LIMIT };
+  return { buildQuery, parseResponse, fetchBusinesses, timedJson, OVERPASS_ENDPOINTS: ENDPOINTS, RESULT_LIMIT: LIMIT };
 });

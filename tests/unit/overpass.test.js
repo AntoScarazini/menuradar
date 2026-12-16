@@ -100,3 +100,17 @@ test('fetchBusinesses marca truncado al llegar al tope de 400', async () => {
   assert.equal(out.items.length, 400);
   assert.equal(out.truncated, true);
 });
+
+test('fetchBusinesses pasa al siguiente servidor si uno no responde nunca', async () => {
+  let n = 0;
+  const fetchImpl = (url, opts) => {
+    n++;
+    if (url === 'https://colgado') return new Promise(() => {}); /* nunca responde, ignora la señal */
+    return Promise.resolve(res(200, fixture));
+  };
+  const out = await fetchBusinesses(['heladeria'], { kind: 'area', osmId: 1 },
+    { fetchImpl, endpoints: ['https://colgado', 'https://b'], timeoutMs: 50 });
+  assert.equal(n, 2);
+  assert.equal(out.items.length, 2);
+});
+

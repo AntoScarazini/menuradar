@@ -18,7 +18,19 @@
     } else {
       d = cc + d.replace(/^0+/, '');
     }
+    d = argentina(d);
     return d.length >= 8 && d.length <= 15 ? d : null;
+  }
+
+  /* WhatsApp exige 54 9 + área + número para celulares argentinos, sin el 15 local. */
+  function argentina(d) {
+    if (!d.startsWith('54')) return d;
+    let n = d.slice(2);
+    if (n.startsWith('9')) return d;
+    if (n.length === 12) {
+      for (const len of [2, 3, 4]) if (n.substr(len, 2) === '15') { n = n.slice(0, len) + n.slice(len + 2); break; }
+    }
+    return n.length === 10 ? '549' + n : d;
   }
 
   function waLink(phone, text) {

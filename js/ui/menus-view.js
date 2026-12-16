@@ -26,6 +26,7 @@
   }
 
   async function show(params) {
+    await flushSave();
     if (params && params.menuId) {
       const m = await app.store.get('menus', params.menuId);
       if (m) return openEditor(m);
@@ -99,7 +100,7 @@
           </section>
         </div>
         <aside class="m-side">
-          <div class="phone"><iframe id="m-preview" title="Vista previa del menú" sandbox="allow-popups"></iframe></div>
+          <div class="phone"><iframe id="m-preview" title="Vista previa del menú" sandbox="allow-popups allow-same-origin"></iframe></div>
           <section class="box publish">
             <h2>Publicar</h2>
             <ol class="steps">
@@ -156,20 +157,29 @@
 
   function refreshPreview() {
     const f = el.querySelector('#m-preview');
-    if (f) f.srcdoc = MR.renderMenuHtml(menu, { agency: app.settings.agency });
+    if (!f) return;
+    let y = 0;
+    try { y = f.contentWindow ? f.contentWindow.scrollY : 0; } catch (err) { y = 0; }
+    f.onload = () => { try { if (y) f.contentWindow.scrollTo({ top: y, behavior: 'instant' }); } catch (err) { /* sin acceso */ } };
+    f.srcdoc = MR.renderMenuHtml(menu, { agency: app.settings.agency, countryCode: app.settings.countryCode });
   }
 
+  /* Guarda el menú que se estaba editando al momento del cambio, aunque ya se haya salido del editor. */
+  let pending = null;
   function save(now) {
     clearTimeout(saveTimer);
-    const run = async () => {
-      if (!menu) return;
-      menu.updatedAt = Date.now();
-      await app.store.put('menus', menu);
-      refreshPreview();
+    const m = menu;
+    pending = async () => {
+      pending = null;
+      if (!m) return;
+      m.updatedAt = Date.now();
+      await app.store.put('menus', m);
+      if (m === menu) refreshPreview();
     };
-    if (now) return run();
-    saveTimer = setTimeout(run, 300);
+    if (now) return pending();
+    saveTimer = setTimeout(pending, 300);
   }
+  async function flushSave() { clearTimeout(saveTimer); if (pending) await pending(); }
 
   function locate(node) {
     const c = node.closest('.cat'), it = node.closest('.item');
@@ -241,7 +251,7 @@
   async function onClick(ev) {
     const t = ev.target;
     const open = t.closest('[data-open]');
-    if (open) { const m = await app.store.get('menus', open.dataset.open); if (m) openEditor(m); return; }
+    if (open) { await flushSave(); const m = await app.store.get('menus', open.dataset.open); if (m) openEditor(m); return; }
     if (t.closest('#menu-new')) {
       const m = MR.newMenu({ currency: app.settings.currency, categories: [MR.newCategory('Destacados')] });
       await app.store.put('menus', m);
@@ -249,7 +259,7 @@
     }
     if (!menu) return;
     const act = t.closest('[data-act]');
-    if (act && act.dataset.act === 'back') { menu = null; return renderList(); }
+    if (act && act.dataset.act === 'back') { await flushSave(); menu = null; return renderList(); }
     if (act && act.dataset.act === 'unsample') { menu.isSample = false; el.querySelector('.sample-note').hidden = true; return save(true); }
     if (act && act.dataset.act === 'del-menu') {
       if (!(await app.confirm(`¿Eliminar el menú de ${menu.name}? No se puede deshacer.`, 'Eliminar'))) return;
@@ -271,9 +281,9 @@
       const inputs = el.querySelectorAll('.c-name'); inputs[inputs.length - 1].focus();
       return;
     }
-    if (t.closest('#m-download')) return app.download(MR.slugify(menu.name) + '.html', MR.renderMenuHtml(menu, { agency: app.settings.agency }), 'text/html;charset=utf-8');
+    if (t.closest('#m-download')) return app.download(MR.slugify(menu.name) + '.html', MR.renderMenuHtml(menu, { agency: app.settings.agency, countryCode: app.settings.countryCode }), 'text/html;charset=utf-8');
     if (t.closest('#m-open')) {
-      const url = URL.createObjectURL(new Blob([MR.renderMenuHtml(menu, { agency: app.settings.agency })], { type: 'text/html' }));
+      const url = URL.createObjectURL(new Blob([MR.renderMenuHtml(menu, { agency: app.settings.agency, countryCode: app.settings.countryCode })], { type: 'text/html' }));
       window.open(url, '_blank', 'noopener');
       return setTimeout(() => URL.revokeObjectURL(url), 60000);
     }

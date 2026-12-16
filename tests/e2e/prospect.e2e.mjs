@@ -23,9 +23,20 @@ try {
     await page.waitForSelector('#biz-card:not([hidden])');
     const firstName = await page.textContent('#result-list li:first-child .rn');
     check((await page.textContent('#biz-card h3')) === firstName, 'tarjeta del negocio con el primero del ranking');
+    const chips = await page.textContent('#biz-card .chips');
+    check(!chips.includes('Sin web') && (chips.includes('Web no registrada') || chips.includes('Tiene web')), 'con datos de OSM no afirma "Sin web"');
     await page.click('#biz-save');
     await page.waitForSelector('#toast.show');
     check((await page.textContent('#toast')).includes('Guardado'), 'aviso de guardado');
+    await page.fill('#place-q', 'Campos');
+    await page.press('#place-q', 'Enter');
+    await page.waitForSelector('.place-opt');
+    const hit = await page.evaluate(() => {
+      const r = document.querySelector('.place-opt').getBoundingClientRect();
+      const el = document.elementFromPoint(r.left + 24, r.top + r.height / 2);
+      return !!(el && el.closest('.place-opt'));
+    });
+    check(hit, 'las sugerencias de lugar quedan por encima del recuadro de cobertura');
     await page.reload();
     await page.waitForSelector('.mr-pin');
     check(await page.locator('.mr-pin').count() === 22, 'al recargar se conservan los resultados');

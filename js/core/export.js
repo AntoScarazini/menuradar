@@ -1,10 +1,10 @@
 /* Convierte un menú en una página HTML independiente, lista para publicar. */
 (function (root, factory) {
   const isNode = typeof module === 'object' && module.exports;
-  const api = factory(isNode ? require('./menu.js') : root.MR);
+  const api = factory(isNode ? Object.assign({}, require('./menu.js'), require('./whatsapp.js')) : root.MR);
   if (isNode) module.exports = api;
   else { root.MR = root.MR || {}; Object.assign(root.MR, api); }
-})(typeof self !== 'undefined' ? self : this, function ({ formatPrice, escapeHtml: e }) {
+})(typeof self !== 'undefined' ? self : this, function ({ formatPrice, escapeHtml: e, normalizePhone }) {
   const IMG = /^data:image\/(png|jpe?g|webp|gif);base64,[A-Za-z0-9+/=]+$/;
   const HEX = /^#[0-9a-f]{3,8}$/i;
   const img = s => (IMG.test(String(s || '')) ? s : '');
@@ -16,7 +16,7 @@
     const cats = (menu.categories || [])
       .map(cat => ({ name: cat.name, items: (cat.items || []).filter(i => i.available !== false && i.name) }))
       .filter(cat => cat.items.length);
-    const phone = String(menu.whatsapp || '').replace(/\D/g, '');
+    const phone = normalizePhone(menu.whatsapp, opts.countryCode) || '';
     const order = phone ? `https://wa.me/${phone}?text=${encodeURIComponent('Hola! Vi el menú de ' + (menu.name || '') + ' y quiero pedir: ')}` : '';
     const logo = img(menu.logo);
     const agency = e(opts.agency || 'MenuRadar');

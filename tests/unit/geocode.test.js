@@ -26,3 +26,7 @@ test('geocode con texto vacío no consulta y devuelve []', async () => {
 test('geocode con error del servidor lanza mensaje en español', async () => {
   await assert.rejects(geocode('x', { fetchImpl: async () => ({ ok: false, status: 503 }) }), /buscador de lugares/);
 });
+
+test('geocode no se queda colgado si el servidor no responde', async () => {
+  await assert.rejects(geocode('x', { fetchImpl: () => new Promise(() => {}), timeoutMs: 50 }), /buscador de lugares/);
+});

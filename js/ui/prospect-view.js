@@ -200,7 +200,7 @@
     const noWeb = S.results.filter(b => !b.hasWebsite).length;
     const high = S.results.filter(b => b.level === 'alto').length;
     $('#results').hidden = !n;
-    $('#result-sum').innerHTML = `<b>${n} negocios</b> · ${noWeb} sin web · ${high} con potencial alto`;
+    $('#result-sum').innerHTML = `<b>${n} negocios</b> · ${noWeb} sin web registrada · ${high} con potencial alto`;
     $('#result-list').innerHTML = S.results.map((b, i) => `
       <li data-id="${e(b.id)}"><span class="rk${S.saved.has(b.id) ? ' saved' : ''}">${i + 1}</span>
       <span><span class="rn">${e(b.name)}</span><span class="rm">${e(MR.categoryById(b.cat).one)}${b.address ? ' · ' + e(b.address) : ''}</span></span>
@@ -209,7 +209,7 @@
     $('#cover').hidden = !n;
     $('#gauge').hidden = !n;
     $('#cover-title').textContent = S.label || '';
-    $('#cover-sub').textContent = n ? `${n} negocios · ${noWeb} sin web propia` : '';
+    $('#cover-sub').textContent = n ? `${n} negocios · ${noWeb} sin web registrada` : '';
     const pct = n ? Math.round(high / n * 100) : 0;
     $('#gauge-val').textContent = pct + '%';
     $('#gauge-arc').style.strokeDasharray = `${pct} 100`;
@@ -239,7 +239,7 @@
       <p class="bc-addr">${e(b.address || 'Dirección no publicada')}</p>
       <div class="chips">
         <span class="chip ${b.level}">${b.score} · ${LEVEL[b.level]}</span>
-        ${b.hasWebsite ? '<span class="chip">Tiene web</span>' : '<span class="chip red">Sin web</span>'}
+        <span class="chip${b.hasWebsite ? '' : ' red'}">${MR.webLabel(b)}</span>
         ${b.rating != null ? `<span class="chip">★ ${e(b.rating)}${b.reviews ? ` (${e(b.reviews)})` : ''}</span>` : ''}
       </div>
       <ul class="bc-why">${b.reasons.map(r => `<li>${e(r)}</li>`).join('')}</ul>

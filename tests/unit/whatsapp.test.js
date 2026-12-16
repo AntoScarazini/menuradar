@@ -41,3 +41,13 @@ test('pitchText sin ciudad deja "tu zona"', () => {
   const t = pitchText({ name: 'A', address: '' }, { agency: 'B', pitch: '{ciudad}' });
   assert.equal(t, 'tu zona');
 });
+
+test('Argentina: celular local con 15 pasa a 549 + área + número', () => {
+  assert.equal(normalizePhone('011 15-2345-6789', '54'), '5491123456789');
+  assert.equal(normalizePhone('0351 15 412-3456', '54'), '5493514123456');
+});
+
+test('Argentina: internacional sin el 9 de celulares lo agrega', () => {
+  assert.equal(normalizePhone('+54 11 2345-6789', '58'), '5491123456789');
+  assert.equal(normalizePhone('+54 9 11 2345-6789', '58'), '5491123456789');
+});

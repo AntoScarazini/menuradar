@@ -8,7 +8,7 @@
     let score = 40;
     const reasons = [];
     const add = (pts, why) => { score += pts; reasons.push(why); };
-    if (!b.hasWebsite) add(30, 'Sin web propia');
+    if (!b.hasWebsite) add(30, b.source === 'google' ? 'Sin web propia' : 'Sin web registrada en el mapa');
     if (b.phone) add(15, 'Contacto disponible');
     if (b.hours) add(5, 'Horario publicado');
     if (b.cuisine) add(5, 'Especialidad conocida');
@@ -18,5 +18,11 @@
     const level = score >= 75 ? 'alto' : score >= 55 ? 'medio' : 'bajo';
     return { score, level, reasons };
   }
-  return { scoreBusiness };
+  /* OpenStreetMap casi nunca registra webs: ahí solo sabemos que no figura. */
+  function webLabel(b) {
+    if (b.hasWebsite) return 'Tiene web';
+    return b.source === 'google' ? 'Sin web' : 'Web no registrada';
+  }
+
+  return { scoreBusiness, webLabel };
 });

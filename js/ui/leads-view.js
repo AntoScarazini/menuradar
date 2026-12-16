@@ -66,7 +66,7 @@
       <div class="lead-top"><span class="bc-cat">${e(MR.categoryById(p.cat).one)}</span><span class="pill ${e(s.level)}">${e(s.score)}</span></div>
       <h3>${e(p.name)}</h3>
       <p class="lead-addr">${e(p.address || 'Dirección no publicada')}</p>
-      <p class="lead-contact">${p.phone ? `Tel: <b>${e(p.phone)}</b>` : 'Sin teléfono'} · ${p.hasWebsite ? 'Tiene web' : '<span class="red">Sin web</span>'}</p>
+      <p class="lead-contact">${p.phone ? `Tel: <b>${e(p.phone)}</b>` : 'Sin teléfono'} · ${p.hasWebsite ? 'Tiene web' : `<span class="red">${MR.webLabel(p)}</span>`}</p>
       <label class="fld"><span>Etapa</span><select class="stage">${STAGES.map(x => `<option value="${x.id}"${x.id === p.status ? ' selected' : ''}>${x.label}</option>`).join('')}</select></label>
       <label class="fld"><span>Notas</span><textarea class="notes" rows="2" placeholder="Ej.: habló con la dueña, volver el viernes">${e(p.notes || '')}</textarea></label>
       <div class="lead-actions">

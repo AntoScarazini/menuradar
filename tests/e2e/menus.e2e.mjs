@@ -46,10 +46,29 @@ try {
   const order = await page.evaluate(async () => (await MR.app.store.all('menus'))[0].categories.at(-1).items.map(i => i.name));
   check(order[0] === 'Barquilla' && order[1] === 'Copa doble', 'subir un plato cambia el orden');
 
+  await page.fill('#m-whatsapp', '0414 1234567');
+  await page.waitForTimeout(500);
+  await page.reload();
+  await page.click('.menu-card');
+  await page.waitForSelector('#m-name');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#m-download')]);
   check(dl.suggestedFilename() === 'heladeria-prueba.html', 'nombre del archivo: ' + dl.suggestedFilename());
   const html = fs.readFileSync(await dl.path(), 'utf8');
   check(html.startsWith('<!DOCTYPE html>') && html.includes('Copa doble') && html.includes('data:image/jpeg'), 'menú descargado con platos y foto');
+  check(html.includes('https://wa.me/584141234567?text='), 'WhatsApp del menú exportado con código de país aunque no se salió del campo');
+
+  for (let i = 0; i < 6; i++) await page.click('.cat:last-child .add-item');
+  const names = page.locator('.cat:last-child .item .i-name');
+  for (let i = 2; i < 8; i++) await names.nth(i).fill('Plato ' + i);
+  await page.waitForTimeout(600);
+  const fr = page.frames().find(f => f !== page.mainFrame());
+  await fr.evaluate(() => window.scrollTo({ top: 400, behavior: 'instant' }));
+  const before = await fr.evaluate(() => window.scrollY);
+  await names.nth(7).fill('Plato final');
+  await page.waitForTimeout(900);
+  const fr2 = page.frames().find(f => f !== page.mainFrame());
+  const after = await fr2.evaluate(() => window.scrollY);
+  check(before > 100 && Math.abs(after - before) < 2, `la vista previa conserva su posición al editar (${before} → ${after})`);
 
   await page.fill('#m-url', 'usuario.github.io/menus/heladeria-prueba.html');
   await page.locator('#m-url').blur();
@@ -61,9 +80,12 @@ try {
   const [qrdl] = await Promise.all([page.waitForEvent('download'), page.click('#qr-download')]);
   check(qrdl.suggestedFilename() === 'qr-heladeria-prueba.png', 'descarga del QR en PNG');
 
+  await page.fill('#m-name', 'Heladería Prueba 2');
+  await page.click('[data-act="back"]');
+  await page.waitForSelector('.menu-card');
   await page.reload();
   await page.waitForSelector('.menu-card');
-  check((await page.textContent('.menu-list')).includes('Heladería Prueba'), 'el menú queda guardado en la lista');
+  check((await page.textContent('.menu-list')).includes('Heladería Prueba 2'), 'un cambio hecho justo antes de volver a la lista no se pierde');
 
   console.log('Menús: abrir desde un prospecto');
   const id = await page.evaluate(async () => {

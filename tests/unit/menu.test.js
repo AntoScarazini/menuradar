@@ -88,3 +88,15 @@ test('parsePrice entiende formatos latinos', () => {
   assert.equal(parsePrice(''), '');
   assert.equal(parsePrice('abc'), '');
 });
+
+test('renderMenuHtml normaliza el WhatsApp con el código de país', () => {
+  const m = newMenu({ name: 'A', whatsapp: '0414 1234567', categories: [{ id: 'c', name: 'C', items: [{ id: 'i', name: 'X', price: 1, available: true }] }] });
+  const html = renderMenuHtml(m, { agency: 'A', countryCode: '58' });
+  assert.ok(html.includes('https://wa.me/584141234567?text='), 'enlace con código');
+  assert.ok(!html.includes('wa.me/0414'));
+});
+
+test('renderMenuHtml omite el botón si el WhatsApp no es válido', () => {
+  const m = newMenu({ name: 'A', whatsapp: '12', categories: [] });
+  assert.ok(!renderMenuHtml(m, { agency: 'A', countryCode: '58' }).includes('wa.me'));
+});
