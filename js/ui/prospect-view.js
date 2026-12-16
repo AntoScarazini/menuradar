@@ -130,20 +130,24 @@
 
   function areaFor() {
     if (S.scope === 'radio') {
-      return { area: { kind: 'around', lat: S.center[0], lon: S.center[1], radius: S.radius },
+      const [lat, lon] = S.center, dLat = S.radius / 111320, dLon = S.radius / (111320 * Math.cos(lat * Math.PI / 180));
+      return { area: { kind: 'around', lat, lon, radius: S.radius },
+        bounds: { s: lat - dLat, w: lon - dLon, n: lat + dLat, e: lon + dLon },
         label: `Radio de ${S.radius >= 1000 ? S.radius / 1000 + ' km' : S.radius + ' m'}` };
     }
     if (S.scope === 'localidad' && S.place) {
       const [s, n, w, ea] = S.place.bbox;
       if (n - s > MAX_SPAN || ea - w > MAX_SPAN) throw new Error('Esa zona es muy grande (estado o país). Elige una ciudad o un barrio.');
-      if (S.place.osmType === 'relation') return { area: { kind: 'area', osmId: S.place.osmId }, label: S.place.name };
-      return { area: { kind: 'bbox', s, w, n, e: ea }, label: S.place.name };
+      const bounds = { s, w, n, e: ea };
+      if (S.place.osmType === 'relation') return { area: { kind: 'area', osmId: S.place.osmId }, bounds, label: S.place.name };
+      return { area: Object.assign({ kind: 'bbox' }, bounds), bounds, label: S.place.name };
     }
     const b = map.getBounds();
     if (b.getNorth() - b.getSouth() > MAX_SPAN || b.getEast() - b.getWest() > MAX_SPAN) {
       throw new Error('La zona visible es muy grande. Busca una ciudad o acércate en el mapa.');
     }
-    return { area: { kind: 'bbox', s: b.getSouth(), w: b.getWest(), n: b.getNorth(), e: b.getEast() }, label: 'Zona visible' };
+    const bounds = { s: b.getSouth(), w: b.getWest(), n: b.getNorth(), e: b.getEast() };
+    return { area: Object.assign({ kind: 'bbox' }, bounds), bounds, label: 'Zona visible' };
   }
 
   /* Búsqueda */
@@ -158,7 +162,7 @@
     btn.querySelector('span').textContent = 'Buscando negocios…';
     try {
       const search = MR.searchBusinesses || MR.fetchBusinesses;
-      const { items, truncated, note } = await search(S.cats, target.area, { settings: app.settings, map });
+      const { items, truncated, note } = await search(S.cats, target.area, { settings: app.settings, bounds: target.bounds });
       S.results = items.map(b => Object.assign(b, { city: b.city || (S.place && S.place.name) || '' }, MR.scoreBusiness(b)))
         .sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
       S.label = target.label;
