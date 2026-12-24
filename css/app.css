@@ -43,6 +43,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .cats{display:flex;flex-wrap:wrap;gap:6px}
 .cats button{border:1px solid var(--line);background:#101013;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600;color:var(--mute);min-height:38px}
 .cats button[aria-pressed=true]{background:rgba(255,45,61,.14);border-color:var(--red);color:#fff}
+.tgl{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--mute);cursor:pointer}
+.tgl input{accent-color:var(--red);width:16px;height:16px}
 .picked{width:100%;text-align:left;border:1px solid var(--line);background:#101013;border-radius:11px;padding:11px 12px;color:var(--mute);min-height:44px}
 .picked.set{color:#fff;border-color:var(--red3);background:linear-gradient(90deg,rgba(255,45,61,.16),transparent)}
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#101013;border:1px solid var(--line);border-radius:12px;padding:4px}
@@ -114,6 +116,8 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .mr-pin.lvl-bajo>i{filter:saturate(.55) brightness(.75)}
 .mr-pin.saved>i{box-shadow:0 0 0 3px #fff,0 0 18px 5px rgba(255,255,255,.45)}
 .mr-pin.sel>i{box-shadow:0 0 0 4px #fff,0 0 28px 10px rgba(255,45,61,.9)}
+.mr-cluster{background:none;border:0}
+.mr-cluster>i{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;background:rgba(24,8,11,.88);border:2.5px solid #ff2d3d;box-shadow:0 0 0 5px rgba(255,45,61,.16),0 0 20px 7px rgba(255,45,61,.5);color:#fff;font:700 16px/1 "Sofia Sans Condensed",var(--body);font-style:normal}
 .mr-center{width:18px!important;height:18px!important;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,45,61,.5)}
 @media (prefers-reduced-motion:no-preference){
   .mr-pin.new>i{animation:pop .35s ease-out both}

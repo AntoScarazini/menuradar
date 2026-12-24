@@ -65,7 +65,8 @@
         social: first(t['contact:instagram'] || t.instagram || t['contact:facebook'] || t.facebook),
         hours: t.opening_hours || '',
         cuisine: (t.cuisine || '').split(';').map(s => s.trim().replace(/_/g, ' ')).filter(Boolean).join(', '),
-        rating: null, reviews: null
+        rating: null, reviews: null,
+        chain: !!(t.brand || t['brand:wikidata'])
       });
     }
     return out;

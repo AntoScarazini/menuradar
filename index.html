@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Sofia+Sans+Condensed:wght@700;800&display=swap">
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="vendor/leaflet.markercluster/MarkerCluster.css">
 <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -47,6 +48,7 @@
           <h2><b>1</b> Define el objetivo</h2>
           <p class="lbl">Tipo de negocio</p>
           <div class="cats" id="cats"></div>
+          <label class="tgl"><input type="checkbox" id="hide-chains" checked> Ocultar cadenas (McDonald's, Burger King…)</label>
           <p class="lbl">Lugar</p>
           <button class="picked" id="place-picked" type="button">Busca una ciudad o barrio en el mapa</button>
         </div>
@@ -128,6 +130,7 @@
 </div>
 
 <script src="vendor/leaflet/leaflet.js"></script>
+<script src="vendor/leaflet.markercluster/leaflet.markercluster.js"></script>
 <script src="vendor/qrcode.js"></script>
 <script src="js/core/categories.js"></script>
 <script src="js/core/overpass.js"></script>

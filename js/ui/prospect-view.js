@@ -4,6 +4,7 @@
   const e = MR.escapeHtml;
   const $ = s => document.querySelector(s);
   const LAST = 'mr.last';
+  const CHAINS = 'mr.hideChains';
   const MAX_SPAN = 2.5; /* grados: más grande que esto es un estado o país */
 
   const S = {
@@ -27,7 +28,14 @@
       maxZoom: 19, className: 'mr-tiles',
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
-    pins = L.layerGroup().addTo(map);
+    pins = L.markerClusterGroup({
+      showCoverageOnHover: false, maxClusterRadius: 40, spiderfyOnMaxZoom: true,
+      iconCreateFunction: c => L.divIcon({ className: 'mr-cluster', html: `<i>${c.getChildCount()}</i>`, iconSize: [38, 38] })
+    }).addTo(map);
+    view._map = map; view._pins = pins; /* para las pruebas */
+    const hc = $('#hide-chains');
+    hc.checked = app.ls.get(CHAINS, '1') !== '0';
+    hc.addEventListener('change', () => { app.ls.set(CHAINS, hc.checked ? '1' : '0'); S.selected = null; if (S.results.length) render(false); });
     map.on('click', ev => { if (S.scope === 'radio') { S.center = [ev.latlng.lat, ev.latlng.lng]; drawRadius(); } });
 
     $('#cats').innerHTML = MR.CATEGORIES.map(c =>
@@ -181,27 +189,36 @@
     }
   }
 
+  /* Lo que se ve: sin cadenas, salvo que se pidan. */
+  function visible() {
+    return $('#hide-chains').checked ? S.results.filter(b => !b.chain) : S.results;
+  }
+
   function render(fit) {
     pins.clearLayers();
     S.markers.clear();
-    const n = S.results.length;
-    S.results.forEach((b, i) => {
+    const list = visible();
+    const hidden = S.results.length - list.length;
+    const n = list.length;
+    list.forEach((b, i) => {
       const cls = `mr-pin lvl-${b.level}${S.saved.has(b.id) ? ' saved' : ''}${fit ? ' new' : ''}`;
       const m = L.marker([b.lat, b.lon], {
         icon: L.divIcon({ className: cls, html: `<i><span>${i + 1}</span></i>`, iconSize: [30, 30], iconAnchor: [15, 30] }),
         zIndexOffset: (n - i) * 10, title: b.name, keyboard: true
-      }).on('click', () => select(b.id, false));
+      }).on('click', () => select(b.id, false))
+        .on('add', () => { const el = m.getElement(); if (el) el.classList.toggle('sel', S.selected === b.id); });
       m.addTo(pins);
       S.markers.set(b.id, m);
     });
-    if (fit && n) map.fitBounds(L.latLngBounds(S.results.map(b => [b.lat, b.lon])), { padding: [70, 70], maxZoom: 16 });
-    else if (!fit && n && !app._restored) { app._restored = true; map.fitBounds(L.latLngBounds(S.results.map(b => [b.lat, b.lon])), { padding: [70, 70], maxZoom: 16 }); }
+    if (fit && n) map.fitBounds(L.latLngBounds(list.map(b => [b.lat, b.lon])), { padding: [70, 70], maxZoom: 16 });
+    else if (!fit && n && !app._restored) { app._restored = true; map.fitBounds(L.latLngBounds(list.map(b => [b.lat, b.lon])), { padding: [70, 70], maxZoom: 16 }); }
 
-    const noWeb = S.results.filter(b => !b.hasWebsite).length;
-    const high = S.results.filter(b => b.level === 'alto').length;
-    $('#results').hidden = !n;
-    $('#result-sum').innerHTML = `<b>${n} negocios</b> · ${noWeb} sin web registrada · ${high} con potencial alto`;
-    $('#result-list').innerHTML = S.results.map((b, i) => `
+    const noWeb = list.filter(b => !b.hasWebsite).length;
+    const high = list.filter(b => b.level === 'alto').length;
+    $('#results').hidden = !S.results.length;
+    $('#result-sum').innerHTML = `<b>${n} negocios</b> · ${noWeb} sin web registrada · ${high} con potencial alto`
+      + (hidden ? ` · ${hidden} ${hidden === 1 ? 'cadena oculta' : 'cadenas ocultas'}` : '');
+    $('#result-list').innerHTML = list.map((b, i) => `
       <li data-id="${e(b.id)}"><span class="rk${S.saved.has(b.id) ? ' saved' : ''}">${i + 1}</span>
       <span><span class="rn">${e(b.name)}</span><span class="rm">${e(MR.categoryById(b.cat).one)}${b.address ? ' · ' + e(b.address) : ''}</span></span>
       <span class="pill ${b.level}">${b.score}</span></li>`).join('');
@@ -221,8 +238,11 @@
     if (!b) return;
     S.selected = id;
     for (const [mid, m] of S.markers) { const el = m.getElement(); if (el) el.classList.toggle('sel', mid === id); }
+    /* El pin puede estar dentro de un grupo: abrirlo hasta que se vea. */
+    const mk = S.markers.get(id);
+    const reveal = () => { if (mk && S.selected === id) pins.zoomToShowLayer(mk, () => { const el = mk.getElement(); if (el) el.classList.add('sel'); }); };
     for (const li of document.querySelectorAll('#result-list li')) li.classList.toggle('sel', li.dataset.id === id);
-    if (fly) map.flyTo([b.lat, b.lon], Math.max(map.getZoom(), 16), { duration: .6 });
+    if (fly) { map.flyTo([b.lat, b.lon], Math.max(map.getZoom(), 16), { duration: .6 }); setTimeout(reveal, 700); } else reveal();
     showCard(b);
     if (fly && innerWidth <= 860) $('.mapwrap').scrollIntoView({ behavior: 'smooth' });
   }
@@ -293,5 +313,5 @@
     }
   }
 
-  (MR.views = MR.views || {}).prospeccion = { init, show };
+  const view = (MR.views = MR.views || {}).prospeccion = { init, show };
 })();

@@ -114,3 +114,13 @@ test('fetchBusinesses pasa al siguiente servidor si uno no responde nunca', asyn
   assert.equal(out.items.length, 2);
 });
 
+
+test('parseResponse marca las cadenas por su marca en OSM', () => {
+  const el = (id, tags) => ({ type: 'node', id, lat: -34.9, lon: -54.9, tags: Object.assign({ amenity: 'fast_food' }, tags) });
+  const out = parseResponse({ elements: [
+    el(1, { name: 'Burger King', brand: 'Burger King' }),
+    el(2, { name: "McDonald's", 'brand:wikidata': 'Q38076' }),
+    el(3, { name: 'Chivitería Marcos' })
+  ] });
+  assert.deepEqual(out.map(b => b.chain), [true, true, false]);
+});

@@ -1,366 +1,378 @@
 {
- "version": 0.6,
- "generator": "Overpass API 0.7.62.1",
- "elements": [
-  {
-   "type": "node",
-   "id": 7000,
-   "lat": -22.7385,
-   "lon": -45.5861,
-   "tags": {
-    "amenity": "ice_cream",
-    "name": "Sorveteria Montanha",
-    "addr:street": "Avenida Macedo Soares",
-    "addr:housenumber": "100",
-    "addr:city": "Campos do Jordão",
-    "phone": "+55 12 3660-1000",
-    "website": "https://example.org/0",
-    "opening_hours": "Mo-Su 11:00-23:00",
-    "cuisine": "regional"
-   }
-  },
-  {
-   "type": "node",
-   "id": 7001,
-   "lat": -22.734713,
-   "lon": -45.595038,
-   "tags": {
-    "amenity": "cafe",
-    "name": "Café da Serra",
-    "addr:street": "Rua Djalma Forjaz",
-    "addr:housenumber": "117",
-    "addr:city": "Campos do Jordão"
-   }
-  },
-  {
-   "type": "node",
-   "id": 7002,
-   "lat": -22.745674,
-   "lon": -45.589823,
-   "tags": {
-    "amenity": "restaurant",
-    "name": "Restaurante Vale Alto",
-    "addr:street": "Avenida Januário Miráglia",
-    "addr:housenumber": "134",
-    "addr:city": "Campos do Jordão",
-    "phone": "+55 12 3662-1074",
-    "opening_hours": "Mo-Su 11:00-23:00"
-   }
-  },
-  {
-   "type": "way",
-   "id": 9003,
-   "center": {
-    "lat": -22.731532,
-    "lon": -45.584588
-   },
-   "nodes": [
-    1,
-    2,
-    3
-   ],
-   "tags": {
-    "amenity": "restaurant",
-    "name": "Pizzaria Bosque Verde",
-    "addr:street": "Rua Isola Orsi",
-    "addr:housenumber": "151",
-    "addr:city": "Campos do Jordão",
-    "phone": "+55 12 3663-1111"
-   }
-  },
-  {
-   "type": "node",
-   "id": 7004,
-   "lat": -22.740272,
-   "lon": -45.601773,
-   "tags": {
-    "shop": "confectionery",
-    "name": "Chocolateria Alpina",
-    "addr:street": "Avenida Macedo Soares",
-    "addr:housenumber": "168",
-    "addr:city": "Campos do Jordão",
-    "website": "https://example.org/4",
-    "opening_hours": "Mo-Su 11:00-23:00"
-   }
-  },
-  {
-   "type": "node",
-   "id": 7005,
-   "lat": -22.744989,
-   "lon": -45.579397,
-   "tags": {
-    "amenity": "fast_food",
-    "name": "Lanchonete Capivari",
-    "addr:street": "Rua Djalma Forjaz",
-    "addr:housenumber": "185",
-    "addr:city": "Campos do Jordão",
-    "phone": "+55 12 3665-1185",
-    "cuisine": "regional"
-   }
-  },
-  {
-   "type": "node",
-   "id": 7006,
-   "lat": -22.725346,
-   "lon": -45.5943,
-   "tags": {
-    "shop": "bakery",
-    "name": "Padaria Pinheiro",
-    "addr:street": "Avenida Januário Miráglia",
-    "addr:housenumber": "202",
-    "addr:city": "Campos do Jordão",
-    "phone": "+55 12 3666-1222",
-    "opening_hours": "Mo-Su 11:00-23:00"
-   }
-  },
-  {
-   "type": "node",
-   "id": 7007,
-   "lat": -22.751942,
-   "lon": -45.598306,
-   "tags": {
-    "amenity": "bar",
-    "name": "Bar do Teleférico",
-    "addr:street": "Rua Isola Orsi",
-    "addr:housenumber": "219",
-    "addr:city": "Campos do Jordão"
-   }
-  },
-  {
-   "type": "node",
-   "id": 7008,
-   "lat": -22.732859,
-   "lon": -45.573093,
-   "tags": {
-    "amenity": "restaurant",
-    "name": "Fondue da Vila",
-    "addr:street": "Avenida Macedo Soares",
-    "addr:housenumber": "236",
-    "addr:city": "Campos do Jordão",
-    "phone": "+55 12 3668-1296",
-    "website": "https://example.org/8",
-    "opening_hours": "Mo-Su 11:00-23:00"
-   }
-  },
-  {
-   "type": "way",
-   "id": 9009,
-   "center": {
-    "lat": -22.731332,
-    "lon": -45.609141
-   },
-   "nodes": [
-    1,
-    2,
-    3
-   ],
-   "tags": {
-    "amenity": "ice_cream",
-    "name": "Gelato Neblina",
-    "addr:street": "Rua Djalma Forjaz",
-    "addr:housenumber": "253",
-    "addr:city": "Campos do Jordão",
-    "phone": "+55 12 3669-1333"
-   }
-  },
-  {
-   "type": "node",
-   "id": 7010,
-   "lat": -22.756695,
-   "lon": -45.581368,
-   "tags": {
-    "amenity": "cafe",
-    "name": "Empório Araucária",
-    "addr:street": "Avenida Januário Miráglia",
-    "addr:housenumber": "270",
-    "addr:city": "Campos do Jordão",
-    "opening_hours": "Mo-Su 11:00-23:00",
-    "cuisine": "regional"
-   }
-  },
-  {
-   "type": "node",
-   "id": 7011,
-   "lat": -22.71796,
-   "lon": -45.583149,
-   "tags": {
-    "amenity": "restaurant",
-    "name": "Truta & Cia",
-    "addr:street": "Rua Isola Orsi",
-    "addr:housenumber": "287",
-    "addr:city": "Campos do Jordão",
-    "phone": "+55 12 3671-1407"
-   }
-  },
-  {
-   "type": "node",
-   "id": 7012,
-   "lat": -22.7499,
-   "lon": -45.612727,
-   "tags": {
-    "amenity": "pub",
-    "name": "Cervejaria Pico",
-    "addr:street": "Avenida Macedo Soares",
-    "addr:housenumber": "304",
-    "addr:city": "Campos do Jordão",
-    "phone": "+55 12 3672-1444",
-    "website": "https://example.org/12",
-    "opening_hours": "Mo-Su 11:00-23:00"
-   }
-  },
-  {
-   "type": "node",
-   "id": 7013,
-   "lat": -22.744128,
-   "lon": -45.563932,
-   "tags": {
-    "shop": "pastry",
-    "name": "Doceria Hortênsia",
-    "addr:street": "Rua Djalma Forjaz",
-    "addr:housenumber": "321",
-    "addr:city": "Campos do Jordão"
-   }
-  },
-  {
-   "type": "node",
-   "id": 7014,
-   "lat": -22.7167,
-   "lon": -45.60688,
-   "tags": {
-    "amenity": "fast_food",
-    "name": "Burguer Serrano",
-    "addr:street": "Avenida Januário Miráglia",
-    "addr:housenumber": "338",
-    "addr:city": "Campos do Jordão",
-    "phone": "+55 12 3674-1518",
-    "opening_hours": "Mo-Su 11:00-23:00"
-   }
-  },
-  {
-   "type": "way",
-   "id": 9015,
-   "center": {
-    "lat": -22.766213,
-    "lon": -45.594899
-   },
-   "nodes": [
-    1,
-    2,
-    3
-   ],
-   "tags": {
-    "amenity": "restaurant",
-    "name": "Cantina Abernéssia",
-    "addr:street": "Rua Isola Orsi",
-    "addr:housenumber": "355",
-    "addr:city": "Campos do Jordão",
-    "phone": "+55 12 3675-1555",
-    "cuisine": "regional"
-   }
-  },
-  {
-   "type": "node",
-   "id": 7016,
-   "lat": -22.719775,
-   "lon": -45.565283,
-   "tags": {
-    "amenity": "cafe",
-    "name": "Café Inverno",
-    "addr:street": "Avenida Macedo Soares",
-    "addr:housenumber": "372",
-    "addr:city": "Campos do Jordão",
-    "website": "https://example.org/16",
-    "opening_hours": "Mo-Su 11:00-23:00"
-   }
-  },
-  {
-   "type": "node",
-   "id": 7017,
-   "lat": -22.736701,
-   "lon": -45.624763,
-   "tags": {
-    "shop": "ice_cream",
-    "name": "Sorvetes Jaguaribe",
-    "addr:street": "Rua Djalma Forjaz",
-    "addr:housenumber": "389",
-    "addr:city": "Campos do Jordão",
-    "phone": "+55 12 3677-1629"
-   }
-  },
-  {
-   "type": "node",
-   "id": 7018,
-   "lat": -22.762036,
-   "lon": -45.565371,
-   "tags": {
-    "amenity": "restaurant",
-    "name": "Restaurante Ducha de Prata",
-    "addr:street": "Avenida Januário Miráglia",
-    "addr:housenumber": "406",
-    "addr:city": "Campos do Jordão",
-    "phone": "+55 12 3678-1666",
-    "opening_hours": "Mo-Su 11:00-23:00"
-   }
-  },
-  {
-   "type": "node",
-   "id": 7019,
-   "lat": -22.704113,
-   "lon": -45.591556,
-   "tags": {
-    "amenity": "fast_food",
-    "name": "Crepe do Lago",
-    "addr:street": "Rua Isola Orsi",
-    "addr:housenumber": "423",
-    "addr:city": "Campos do Jordão"
-   }
-  },
-  {
-   "type": "node",
-   "id": 7020,
-   "lat": -22.765691,
-   "lon": -45.616453,
-   "tags": {
-    "amenity": "fast_food",
-    "name": "Pastelaria Vila Inglesa",
-    "addr:street": "Avenida Macedo Soares",
-    "addr:housenumber": "440",
-    "addr:city": "Campos do Jordão",
-    "phone": "+55 12 3680-1740",
-    "website": "https://example.org/20",
-    "opening_hours": "Mo-Su 11:00-23:00",
-    "cuisine": "regional"
-   }
-  },
-  {
-   "type": "way",
-   "id": 9021,
-   "center": {
-    "lat": -22.734241,
-    "lon": -45.549406
-   },
-   "nodes": [
-    1,
-    2,
-    3
-   ],
-   "tags": {
-    "amenity": "restaurant",
-    "name": "Bistrô Floresta",
-    "addr:street": "Rua Djalma Forjaz",
-    "addr:housenumber": "457",
-    "addr:city": "Campos do Jordão",
-    "phone": "+55 12 3681-1777"
-   }
-  },
-  {
-   "type": "node",
-   "id": 6999,
-   "lat": -22.74,
-   "lon": -45.59,
-   "tags": {
-    "amenity": "cafe"
-   }
-  }
- ]
+"version": 0.6,
+"generator": "Overpass API 0.7.62.1",
+"elements": [
+{
+"type": "node",
+"id": 7000,
+"lat": -22.7385,
+"lon": -45.5861,
+"tags": {
+"amenity": "ice_cream",
+"name": "Sorveteria Montanha",
+"addr:street": "Avenida Macedo Soares",
+"addr:housenumber": "100",
+"addr:city": "Campos do Jordão",
+"phone": "+55 12 3660-1000",
+"website": "https://example.org/0",
+"opening_hours": "Mo-Su 11:00-23:00",
+"cuisine": "regional"
+}
+},
+{
+"type": "node",
+"id": 7001,
+"lat": -22.734713,
+"lon": -45.595038,
+"tags": {
+"amenity": "cafe",
+"name": "Café da Serra",
+"addr:street": "Rua Djalma Forjaz",
+"addr:housenumber": "117",
+"addr:city": "Campos do Jordão"
+}
+},
+{
+"type": "node",
+"id": 7002,
+"lat": -22.745674,
+"lon": -45.589823,
+"tags": {
+"amenity": "restaurant",
+"name": "Restaurante Vale Alto",
+"addr:street": "Avenida Januário Miráglia",
+"addr:housenumber": "134",
+"addr:city": "Campos do Jordão",
+"phone": "+55 12 3662-1074",
+"opening_hours": "Mo-Su 11:00-23:00"
+}
+},
+{
+"type": "way",
+"id": 9003,
+"center": {
+"lat": -22.731532,
+"lon": -45.584588
+},
+"nodes": [
+1,
+2,
+3
+],
+"tags": {
+"amenity": "restaurant",
+"name": "Pizzaria Bosque Verde",
+"addr:street": "Rua Isola Orsi",
+"addr:housenumber": "151",
+"addr:city": "Campos do Jordão",
+"phone": "+55 12 3663-1111"
+}
+},
+{
+"type": "node",
+"id": 7004,
+"lat": -22.740272,
+"lon": -45.601773,
+"tags": {
+"shop": "confectionery",
+"name": "Chocolateria Alpina",
+"addr:street": "Avenida Macedo Soares",
+"addr:housenumber": "168",
+"addr:city": "Campos do Jordão",
+"website": "https://example.org/4",
+"opening_hours": "Mo-Su 11:00-23:00"
+}
+},
+{
+"type": "node",
+"id": 7005,
+"lat": -22.744989,
+"lon": -45.579397,
+"tags": {
+"amenity": "fast_food",
+"name": "Lanchonete Capivari",
+"addr:street": "Rua Djalma Forjaz",
+"addr:housenumber": "185",
+"addr:city": "Campos do Jordão",
+"phone": "+55 12 3665-1185",
+"cuisine": "regional"
+}
+},
+{
+"type": "node",
+"id": 7006,
+"lat": -22.725346,
+"lon": -45.5943,
+"tags": {
+"shop": "bakery",
+"name": "Padaria Pinheiro",
+"addr:street": "Avenida Januário Miráglia",
+"addr:housenumber": "202",
+"addr:city": "Campos do Jordão",
+"phone": "+55 12 3666-1222",
+"opening_hours": "Mo-Su 11:00-23:00"
+}
+},
+{
+"type": "node",
+"id": 7007,
+"lat": -22.751942,
+"lon": -45.598306,
+"tags": {
+"amenity": "bar",
+"name": "Bar do Teleférico",
+"addr:street": "Rua Isola Orsi",
+"addr:housenumber": "219",
+"addr:city": "Campos do Jordão"
+}
+},
+{
+"type": "node",
+"id": 7008,
+"lat": -22.732859,
+"lon": -45.573093,
+"tags": {
+"amenity": "restaurant",
+"name": "Fondue da Vila",
+"addr:street": "Avenida Macedo Soares",
+"addr:housenumber": "236",
+"addr:city": "Campos do Jordão",
+"phone": "+55 12 3668-1296",
+"website": "https://example.org/8",
+"opening_hours": "Mo-Su 11:00-23:00"
+}
+},
+{
+"type": "way",
+"id": 9009,
+"center": {
+"lat": -22.731332,
+"lon": -45.609141
+},
+"nodes": [
+1,
+2,
+3
+],
+"tags": {
+"amenity": "ice_cream",
+"name": "Gelato Neblina",
+"addr:street": "Rua Djalma Forjaz",
+"addr:housenumber": "253",
+"addr:city": "Campos do Jordão",
+"phone": "+55 12 3669-1333"
+}
+},
+{
+"type": "node",
+"id": 7010,
+"lat": -22.756695,
+"lon": -45.581368,
+"tags": {
+"amenity": "cafe",
+"name": "Empório Araucária",
+"addr:street": "Avenida Januário Miráglia",
+"addr:housenumber": "270",
+"addr:city": "Campos do Jordão",
+"opening_hours": "Mo-Su 11:00-23:00",
+"cuisine": "regional"
+}
+},
+{
+"type": "node",
+"id": 7011,
+"lat": -22.71796,
+"lon": -45.583149,
+"tags": {
+"amenity": "restaurant",
+"name": "Truta & Cia",
+"addr:street": "Rua Isola Orsi",
+"addr:housenumber": "287",
+"addr:city": "Campos do Jordão",
+"phone": "+55 12 3671-1407"
+}
+},
+{
+"type": "node",
+"id": 7012,
+"lat": -22.7499,
+"lon": -45.612727,
+"tags": {
+"amenity": "pub",
+"name": "Cervejaria Pico",
+"addr:street": "Avenida Macedo Soares",
+"addr:housenumber": "304",
+"addr:city": "Campos do Jordão",
+"phone": "+55 12 3672-1444",
+"website": "https://example.org/12",
+"opening_hours": "Mo-Su 11:00-23:00"
+}
+},
+{
+"type": "node",
+"id": 7013,
+"lat": -22.744128,
+"lon": -45.563932,
+"tags": {
+"shop": "pastry",
+"name": "Doceria Hortênsia",
+"addr:street": "Rua Djalma Forjaz",
+"addr:housenumber": "321",
+"addr:city": "Campos do Jordão"
+}
+},
+{
+"type": "node",
+"id": 7014,
+"lat": -22.7167,
+"lon": -45.60688,
+"tags": {
+"amenity": "fast_food",
+"name": "Burguer Serrano",
+"addr:street": "Avenida Januário Miráglia",
+"addr:housenumber": "338",
+"addr:city": "Campos do Jordão",
+"phone": "+55 12 3674-1518",
+"opening_hours": "Mo-Su 11:00-23:00"
+}
+},
+{
+"type": "way",
+"id": 9015,
+"center": {
+"lat": -22.766213,
+"lon": -45.594899
+},
+"nodes": [
+1,
+2,
+3
+],
+"tags": {
+"amenity": "restaurant",
+"name": "Cantina Abernéssia",
+"addr:street": "Rua Isola Orsi",
+"addr:housenumber": "355",
+"addr:city": "Campos do Jordão",
+"phone": "+55 12 3675-1555",
+"cuisine": "regional"
+}
+},
+{
+"type": "node",
+"id": 7016,
+"lat": -22.719775,
+"lon": -45.565283,
+"tags": {
+"amenity": "cafe",
+"name": "Café Inverno",
+"addr:street": "Avenida Macedo Soares",
+"addr:housenumber": "372",
+"addr:city": "Campos do Jordão",
+"website": "https://example.org/16",
+"opening_hours": "Mo-Su 11:00-23:00"
+}
+},
+{
+"type": "node",
+"id": 7017,
+"lat": -22.736701,
+"lon": -45.624763,
+"tags": {
+"shop": "ice_cream",
+"name": "Sorvetes Jaguaribe",
+"addr:street": "Rua Djalma Forjaz",
+"addr:housenumber": "389",
+"addr:city": "Campos do Jordão",
+"phone": "+55 12 3677-1629"
+}
+},
+{
+"type": "node",
+"id": 7018,
+"lat": -22.762036,
+"lon": -45.565371,
+"tags": {
+"amenity": "restaurant",
+"name": "Restaurante Ducha de Prata",
+"addr:street": "Avenida Januário Miráglia",
+"addr:housenumber": "406",
+"addr:city": "Campos do Jordão",
+"phone": "+55 12 3678-1666",
+"opening_hours": "Mo-Su 11:00-23:00"
+}
+},
+{
+"type": "node",
+"id": 7019,
+"lat": -22.704113,
+"lon": -45.591556,
+"tags": {
+"amenity": "fast_food",
+"name": "Crepe do Lago",
+"addr:street": "Rua Isola Orsi",
+"addr:housenumber": "423",
+"addr:city": "Campos do Jordão"
+}
+},
+{
+"type": "node",
+"id": 7020,
+"lat": -22.765691,
+"lon": -45.616453,
+"tags": {
+"amenity": "fast_food",
+"name": "Pastelaria Vila Inglesa",
+"addr:street": "Avenida Macedo Soares",
+"addr:housenumber": "440",
+"addr:city": "Campos do Jordão",
+"phone": "+55 12 3680-1740",
+"website": "https://example.org/20",
+"opening_hours": "Mo-Su 11:00-23:00",
+"cuisine": "regional"
+}
+},
+{
+"type": "way",
+"id": 9021,
+"center": {
+"lat": -22.734241,
+"lon": -45.549406
+},
+"nodes": [
+1,
+2,
+3
+],
+"tags": {
+"amenity": "restaurant",
+"name": "Bistrô Floresta",
+"addr:street": "Rua Djalma Forjaz",
+"addr:housenumber": "457",
+"addr:city": "Campos do Jordão",
+"phone": "+55 12 3681-1777"
+}
+},
+{
+"type": "node",
+"id": 6999,
+"lat": -22.74,
+"lon": -45.59,
+"tags": {
+"amenity": "cafe"
+}
+},
+{
+"type": "node",
+"id": 9001,
+"lat": -22.739,
+"lon": -45.588,
+"tags": {
+"amenity": "fast_food",
+"name": "McDonald's",
+"brand": "McDonald's",
+"brand:wikidata": "Q38076"
+}
+}
+]
 }
