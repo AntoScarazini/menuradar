@@ -133,7 +133,7 @@
     const hoursText = String(menu.hours || '').trim();
 
     /* Partes */
-    const tabs = cats.map(({ c, ci }) => `<a href="#c${ci}" data-t="c${ci}">${tr('c' + ci, c, 'name')}</a>`).join('');
+    const tabs = cats.map(({ c, ci }, n) => `<a href="#c${ci}"${n ? '' : ' class="on"'} data-t="c${ci}">${tr('c' + ci, c, 'name')}</a>`).join('');
     const sections = cats.map(({ c, ci, items }) => `
 <section class="cat" id="c${ci}"><header><h2 class="ttl" data-t="c${ci}">${tr('c' + ci, c, 'name')}</h2>${ZIG}</header>
 <div class="items">${items.map((it, ii) => {

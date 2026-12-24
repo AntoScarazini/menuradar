@@ -31,7 +31,7 @@ try {
     const img = new Image(); img.src = it.photo; await img.decode();
     return { w: img.naturalWidth, h: img.naturalHeight, jpeg: it.photo.startsWith('data:image/jpeg') };
   });
-  check(size.w === 1000 && size.h === 667 && size.jpeg, `foto comprimida a ${size.w}x${size.h}`);
+  check(size.w === 600 && size.h === 400 && size.jpeg, `foto comprimida a ${size.w}x${size.h}`);
 
   const frame = page.frameLocator('#m-preview');
   await frame.locator('text=Copa de fresa').waitFor();
@@ -99,6 +99,129 @@ try {
   check(await page.isVisible('.sample-note'), 'aviso de menú de ejemplo');
   check(errors.length === 0, 'sin errores de JavaScript: ' + errors.join(' | '));
   await context.close();
+  console.log('Menús: carta premium en el editor');
+  {
+    const { page, errors, context } = await openApp(browser, server, { hash: '#menus' });
+    await page.addInitScript(() => {
+      self.Translator = { availability: async () => 'available', create: async () => ({ translate: async t => '[' + t + ']' }) };
+    });
+    await page.reload();
+    await page.waitForSelector('#menu-new');
+    await page.click('#menu-new');
+    await page.fill('#m-name', 'Heladería Sol');
+    await page.click('.cat:first-child .add-item');
+    await page.locator('.cat:first-child .item').last().locator('.i-name').fill('Helado');
+    await page.click('.cat:first-child .add-item');
+    await page.locator('.cat:first-child .item').last().locator('.i-name').fill('Batido');
+    const frame = page.frameLocator('#m-preview');
+    const prevStyle = () => frame.locator('style').first().textContent();
+
+    await page.click('[data-theme-opt="claro"]');
+    await frame.locator('html[data-theme="claro"]').waitFor();
+    check(true, 'el tema claro llega a la vista previa');
+    await page.click('[data-accent="#0f766e"]');
+    await page.waitForFunction(() => document.querySelector('#m-preview').srcdoc.includes('--accent:#0f766e'));
+    check((await prevStyle()).includes('--accent:#0f766e'), 'el acento elegido llega a la vista previa');
+    check(await page.inputValue('#m-accent') === '#0f766e', 'el selector de color muestra el acento');
+
+    const cover = await page.evaluate(() => {
+      const c = document.createElement('canvas'); c.width = 2000; c.height = 1333;
+      const g = c.getContext('2d'); g.fillStyle = '#0f766e'; g.fillRect(0, 0, 2000, 1333);
+      return c.toDataURL('image/jpeg', .9);
+    });
+    await page.setInputFiles('#m-cover', { name: 'portada.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(cover.split(',')[1], 'base64') });
+    await frame.locator('.hero img.cover').waitFor();
+    const cs = await page.evaluate(async () => {
+      const m = (await MR.app.store.all('menus'))[0];
+      const img = new Image(); img.src = m.cover; await img.decode();
+      return { w: img.naturalWidth, h: img.naturalHeight, jpeg: m.cover.startsWith('data:image/jpeg') };
+    });
+    check(cs.w === 1400 && cs.h === 933 && cs.jpeg, `portada comprimida a ${cs.w}x${cs.h}`);
+
+    await page.fill('.sched-day[data-d="1"]', '12-15, 19-23');
+    await page.click('#sched-copy');
+    const days = await page.$$eval('.sched-day', ns => ns.map(n => n.value));
+    check(days.length === 7 && days.every(v => v === '12-15, 19-23'), 'copiar el lunes llena los 7 días');
+    await page.fill('.sched-day[data-d="2"]', 'mediodía');
+    check((await page.textContent('.sched-row:has(.sched-day[data-d="2"]) .sched-msg')).includes('No entiendo este horario'), 'avisa cuando no entiende un horario');
+    check(!(await page.textContent('.sched-row:has(.sched-day[data-d="3"]) .sched-msg')).trim(), 'los días bien escritos no tienen aviso');
+
+    await page.check('#lang-pt');
+    const helado = page.locator('.cat:first-child .item').first();
+    await helado.locator('details.tr summary').click();
+    await helado.locator('.t-name[data-l="pt"]').fill('Sorvete');
+    await page.click('[data-prev-lang="pt"]');
+    await frame.locator('text=Sorvete').waitFor();
+    check((await frame.locator('body').textContent()).includes('Batido'), 'un plato sin traducción sigue en español');
+
+    check(await page.isVisible('#m-translate'), 'con traductor en el navegador aparece "Traducir lo que falta"');
+    await page.click('#m-translate');
+    await page.waitForFunction(() => /\d/.test(document.querySelector('#translate-msg').textContent));
+    const batido = page.locator('.cat:first-child .item').last();
+    check(await batido.locator('.t-name[data-l="pt"]').inputValue() === '[Batido]', 'traduce lo que estaba vacío');
+    check(await helado.locator('.t-name[data-l="pt"]').inputValue() === 'Sorvete', 'no pisa lo que ya estaba traducido');
+    check((await page.textContent('#translate-msg')).includes('2'), 'dice cuántos textos tradujo: ' + await page.textContent('#translate-msg'));
+
+    await helado.locator('.i-tag[data-tag="veg"]').click();
+    check(await helado.locator('.i-tag[data-tag="veg"]').getAttribute('aria-pressed') === 'true', 'la etiqueta queda marcada');
+    await page.click('[data-prev-lang="es"]');
+    await frame.locator('.tag.veg').waitFor();
+    check((await frame.locator('.tag.veg').textContent()) === 'Vegetariano', 'la vista previa muestra "Vegetariano"');
+
+    await page.click('#loc-add');
+    await page.fill('.loc .l-name', 'Punta del Este');
+    await page.fill('.loc .l-address', 'Calle 8 y 9, Punta del Este');
+    await frame.locator('.place a[href*="google.com/maps/search"]').waitFor();
+    check((await frame.locator('.place').textContent()).includes('Cómo llegar'), 'el local muestra "Cómo llegar" con Google Maps');
+
+    await page.waitForTimeout(600);
+    await page.reload();
+    await page.click('.menu-card');
+    await page.waitForSelector('#m-name');
+    check(await page.getAttribute('[data-theme-opt="claro"]', 'aria-pressed') === 'true', 'el tema se guarda');
+    check(await page.inputValue('#m-accent') === '#0f766e', 'el acento se guarda');
+    check(await page.inputValue('.sched-day[data-d="5"]') === '12-15, 19-23', 'el horario se guarda');
+    check(await page.isChecked('#lang-pt'), 'los idiomas se guardan');
+    check(await page.locator('.cat:first-child .item').first().locator('.t-name[data-l="pt"]').inputValue() === 'Sorvete', 'las traducciones se guardan');
+    check(await page.locator('.cat:first-child .item').first().locator('.i-tag[data-tag="veg"]').getAttribute('aria-pressed') === 'true', 'las etiquetas se guardan');
+    check(await page.inputValue('.loc .l-address') === 'Calle 8 y 9, Punta del Este', 'los locales se guardan');
+    await page.frameLocator('#m-preview').locator('.hero img.cover').waitFor();
+    check(true, 'la portada se guarda');
+    check(errors.length === 0, 'sin errores de JavaScript: ' + errors.join(' | '));
+    await context.close();
+  }
+
+  console.log('Menús: el traductor del navegador no responde');
+  {
+    const { page, errors, context } = await openApp(browser, server, { hash: '#menus' });
+    await page.addInitScript(() => {
+      self.Translator = { availability: () => new Promise(() => {}), create: async () => ({ translate: async t => t }) };
+      self.MR_TRANSLATE_TIMEOUT = 300;
+    });
+    await page.reload();
+    await page.waitForSelector('#menu-new');
+    await page.click('#menu-new');
+    await page.check('#lang-pt');
+    await page.click('#m-translate');
+    await page.waitForFunction(() => document.querySelector('#translate-msg').textContent.includes('No se pudo traducir'));
+    check(!(await page.isDisabled('#m-translate')), 'si el traductor no responde, avisa y el botón vuelve a funcionar');
+    check(errors.length === 0, 'sin errores de JavaScript: ' + errors.join(' | '));
+    await context.close();
+  }
+
+  console.log('Menús: sin traductor en el navegador');
+  {
+    const { page, errors, context } = await openApp(browser, server, { hash: '#menus' });
+    await page.addInitScript(() => { delete self.Translator; });
+    await page.reload();
+    await page.waitForSelector('#menu-new');
+    await page.click('#menu-new');
+    await page.check('#lang-en');
+    check(await page.locator('#m-translate').count() === 0, 'sin traductor no aparece el botón');
+    check((await page.textContent('#langs-box')).includes('Chrome'), 'avisa que la traducción automática es en Chrome');
+    check(errors.length === 0, 'sin errores de JavaScript: ' + errors.join(' | '));
+    await context.close();
+  }
 } finally {
   await browser.close();
   server.close();
