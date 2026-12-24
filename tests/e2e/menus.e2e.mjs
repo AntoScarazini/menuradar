@@ -246,6 +246,15 @@ try {
     check(saved.slug === 'heladeria-prueba' && saved.publishedAt > 0 && saved.publicUrl.endsWith('/heladeria-prueba/'), 'el menú guarda slug, enlace y fecha');
     check((await page.textContent('#m-publish')).trim() === 'Publicar cambios', 'después dice "Publicar cambios"');
 
+    await page.evaluate(() => {
+      const all = MR.app.store.all.bind(MR.app.store);
+      window.__menuReads = 0;
+      MR.app.store.all = t => { if (t === 'menus') window.__menuReads++; return all(t); };
+    });
+    await page.locator('.cat:first-child .item').last().locator('.i-name').fill('Copa grande');
+    await page.locator('.cat:first-child .item').last().locator('.i-desc').fill('Tres bochas');
+    await page.waitForTimeout(700);
+    check(await page.evaluate(() => window.__menuReads) === 0, 'guardar mientras se edita no vuelve a leer todos los menús');
     await page.fill('#m-name', 'Heladería Prueba Centro');
     const commits = () => gh.calls.filter(c => c.method === 'PATCH').length;
     await page.click('#m-publish');
@@ -254,6 +263,12 @@ try {
     check(commits() === 2, 'publicar cambios hace un commit nuevo');
     const files = gh.filesNow();
     check(files['heladeria-prueba/index.html'].includes('Centro') && !Object.keys(files).some(f => f.startsWith('heladeria-prueba-centro/')), 'publicar cambios usa la misma dirección');
+
+    await page.fill('#m-tagline', 'Helados de verdad');
+    await page.locator('#m-publish').dblclick();
+    await page.waitForFunction(() => !document.querySelector('#m-publish').disabled);
+    await page.waitForTimeout(300);
+    check(commits() === 3 && !(await page.textContent('#pub-msg')).trim(), 'un doble toque publica una sola vez y sin error');
 
     gh.state.status = 401;
     await page.click('#m-publish');

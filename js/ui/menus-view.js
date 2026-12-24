@@ -281,7 +281,8 @@
       if (!m) return;
       m.updatedAt = Date.now();
       await app.store.put('menus', m);
-      await app.refreshMenuLinks();
+      /* Releer todos los menús (con sus fotos) solo si cambió el enlace de su prospecto. */
+      if (m.prospectId && (app.menuLinks.get(m.prospectId) || '') !== (m.publicUrl || '')) await app.refreshMenuLinks();
       if (m === menu) refreshPreview();
     };
     if (now) return pending();
@@ -478,6 +479,7 @@
   }
 
   /* ---------- Publicar ---------- */
+  let publishing = false;
   async function publish() {
     const gh = app.settings.github || {};
     if (!String(gh.token || '').trim() || !String(gh.repo || '').trim()) {
@@ -486,12 +488,14 @@
       app.toast(MR.PUBLISH_ERRORS.config);
       return;
     }
-    await flushSave();
     const m = menu, btn = el.querySelector('#m-publish'), msg = el.querySelector('#pub-msg');
+    if (publishing) return;
+    publishing = true;
     btn.disabled = true;
     btn.textContent = 'Publicando…';
     msg.textContent = '';
     try {
+      await flushSave();
       const taken = new Set((await app.store.all('menus')).filter(x => x.id !== m.id && x.slug).map(x => x.slug));
       const r = await MR.publishMenu(m, { token: gh.token, repo: gh.repo, agency: app.settings.agency, countryCode: app.settings.countryCode, takenSlugs: taken });
       Object.assign(m, { slug: r.slug, publicUrl: r.url, publishedAt: Date.now(), updatedAt: Date.now() });
@@ -503,6 +507,7 @@
       if (btn.isConnected) msg.textContent = err.message;
       else app.toast(err.message);
     } finally {
+      publishing = false;
       if (btn.isConnected) { btn.disabled = false; btn.textContent = m.publishedAt ? 'Publicar cambios' : 'Publicar'; }
     }
   }
