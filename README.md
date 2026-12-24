@@ -4,8 +4,8 @@ Herramienta para vender menús digitales a restaurantes, heladerías, cafetería
 
 - **Mapa (Prospección):** eliges tipos de negocio y una ciudad o barrio, y aparecen en un mapa negro con pines rojos numerados, ordenados por **potencial** (0–100): sube si el negocio no tiene web propia y si tiene teléfono publicado.
 - **Prospectos:** guardas los negocios que te interesan y los llevas por etapas (Nuevo → Contactado → Interesado → Cerrado), con notas, WhatsApp con tu mensaje de presentación ya escrito y exportación a CSV.
-- **Menús:** creas el menú de cada cliente (o un **menú de muestra** para enseñárselo antes de que compre), con fotos, precios y colores; lo ves en un teléfono, lo descargas como una sola página y generas su **código QR**.
-- **Ajustes:** tu marca, país, moneda, mensaje de presentación, clave opcional de Google y **respaldo** de tus datos.
+- **Menús:** armas la carta de cada cliente (o una **muestra** para enseñársela antes de que compre): portada, logo, tema oscuro o claro, color de acento, locales con "Cómo llegar", horario con estado abierto/cerrado, etiquetas (vegetariano, sin TACC…) y tres idiomas. La ves en un teléfono, la **publicas con un toque** en GitHub y descargas su **código QR**.
+- **Ajustes:** tu marca, país, moneda, mensaje de presentación, conexión con GitHub, clave opcional de Google y **respaldo** de tus datos.
 
 ## Cómo usarla
 
@@ -32,11 +32,45 @@ npx serve .
 
 y abre `http://localhost:8080`.
 
-## Publicar el menú de un cliente
+## Primer uso en Uruguay
 
-1. En **Menús**, pulsa **Descargar menú (.html)**: es una sola página con todo adentro, fotos incluidas.
-2. Súbela gratis (GitHub Pages o Netlify Drop, igual que arriba). Puedes juntar los menús de todos tus clientes en un mismo repositorio.
-3. Pega el enlace público en **Enlace del menú** y descarga el **QR en PNG**, listo para imprimir en las mesas.
+La app ya viene lista para Uruguay: código de país **+598**, pesos (**$**), tu marca **Menús Digitales UY** y un mensaje de presentación en "vos". Puedes cambiar todo en **Ajustes**.
+
+1. En **Mapa**, busca *Punta del Este*, *Maldonado* o un barrio de *Montevideo* y toca **Mapear oportunidades**. Las cadenas (McDonald's, Burger King…) se ocultan solas; desmarca **Ocultar cadenas** si las quieres ver.
+2. Guarda los negocios que te interesen y arma su **menú de muestra** desde el negocio.
+3. Publica la muestra (ver abajo). Desde ese momento, el WhatsApp que mandas desde el mapa o desde **Prospectos** lleva el enlace a su carta.
+
+## Publicar la carta de un cliente
+
+Las cartas se publican gratis en tu cuenta de GitHub, cada una con su dirección, por ejemplo `https://tu-usuario.github.io/menus/atrevida/`.
+
+### Una sola vez: preparar GitHub
+
+1. Entra a https://github.com/new y crea un repositorio llamado **menus**, **público**, con la casilla **Add a README** marcada.
+2. En ese repositorio, ve a **Settings → Pages**. En *Source* elige **Deploy from a branch**, rama **main** y carpeta **/ (root)**, y toca **Save**.
+3. Entra a https://github.com/settings/personal-access-tokens/new y crea una clave (*fine-grained token*):
+   - en *Repository access*, elige **Only select repositories** y marca **menus**;
+   - en *Permissions → Repository permissions*, pon **Contents** en **Read and write**;
+   - ponle una fecha de vencimiento larga y toca **Generate token**. Copia la clave.
+4. En MenuRadar, **Ajustes → Publicar en GitHub**: escribe `tu-usuario/menus`, pega la clave y toca **Probar conexión**. Tiene que decir *Conectado a tu-usuario/menus*.
+
+La clave queda guardada solo en ese navegador: no va en el respaldo ni en las cartas. Si cambias de equipo, pégala de nuevo.
+
+### Cada vez
+
+1. En **Menús**, abre la carta y toca **Publicar**. En un minuto está en internet.
+2. Debajo aparece el enlace y su **código QR**: descárgalo en PNG para imprimir en las mesas.
+3. Cuando cambies precios o platos, toca **Publicar cambios**. El enlace y el QR **no cambian**: no hay que reimprimir nada.
+
+Si prefieres otro servicio, en **Otras formas de publicar** puedes descargar la carta como una sola página (.html), subirla donde quieras y pegar su enlace para crear el QR.
+
+### La carta en tres idiomas
+
+En **Idiomas** marca **Portugués** e **Inglés**. Cada plato y categoría tiene su **Traducción** para escribirla a mano. En Chrome de computadora (versión 138 o más nueva) aparece **Traducir lo que falta**, que llena solo lo que está vacío; revísalo antes de publicar. Lo que no traduzcas se muestra en español. El cliente elige el idioma arriba a la derecha de la carta, y la carta recuerda su elección.
+
+### Horario
+
+Escribe las franjas de cada día como `12-15, 19-23:30` (vacío es cerrado). Con eso la carta dice sola **Abierto ahora** o **Cerrado · abre a las…**, con la hora de Uruguay. Si un día está mal escrito, el editor avisa y ese día la carta no muestra estado.
 
 ## De dónde salen los datos
 
@@ -56,4 +90,4 @@ npm test        # pruebas de lógica (Node)
 npm run e2e     # pruebas en navegador (Playwright)
 ```
 
-Código: `js/core/` (lógica sin interfaz, probada con `node --test`), `js/ui/` (pantallas), `vendor/` (Leaflet 1.9.4 y qrcode-generator 1.4.4, incluidos para no depender de CDN).
+Código: `js/core/` (lógica sin interfaz, probada con `node --test`: `export.js` arma la carta, `schedule.js` los horarios, `publish.js` la publicación en GitHub), `js/ui/` (pantallas), `vendor/` (Leaflet 1.9.4, leaflet.markercluster 1.5.3 y qrcode-generator 1.4.4, incluidos para no depender de CDN). Las pruebas de publicación usan un GitHub falso en memoria (`tests/github-fake.cjs`).

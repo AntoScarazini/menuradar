@@ -40,3 +40,16 @@ Cada línea: qué se decidió — por qué — qué cuesta si estuvo mal.
 - M12 QR viejo queda visible si el nuevo enlace es demasiado largo; descargar QR lanza error.
 - M14 detalles: scroll arriba al cambiar de vista en móvil; CSV no cubre tab/CR inicial; web basura da enlace muerto; nota de Google oculta si también hay truncado; el respaldo guarda la clave de Google en texto plano.
 - M15 pruebas faltantes: datos hostiles (XSS) en el mapa, alcances "Lo que veo"/"Radio", mensaje de truncado, nota de Google, servidor mudo en navegador.
+
+## Versión 2 (Uruguay, carta premium, publicar con un toque)
+
+Diseño: `docs/diseno-2.md`. Plan: `docs/plan-2.md`.
+
+- **Carta:** la plantilla es la propuesta de Atrevida generalizada (tema oscuro/claro, acento, tres letras de títulos). Sale escrita en el idioma pedido y se ve completa sin JavaScript; el script solo cambia de idioma, calcula abierto/cerrado con la hora de Montevideo y mueve las pestañas.
+- **Acento legible:** el color elegido se usa tal cual de fondo; como texto se oscurece o aclara hasta un contraste de 4.5 con el fondo.
+- **Idiomas:** español siempre; portugués e inglés opcionales. Lo no traducido se muestra en español. La traducción automática usa el traductor de Chrome (sin servidor ni clave) y nunca pisa lo escrito a mano.
+- **Horario:** "12-15, 19-23:30" por día; franjas que pasan la medianoche cuentan para el día siguiente. Un día que no se entiende no muestra estado (nunca un "Abierto" falso).
+- **Publicar:** API de datos de Git de GitHub desde el navegador, con una clave fine-grained solo para el repositorio `menus`. Todo va en un commit: si algo falla, la rama no se mueve. Las fotos van como archivos `img/<hash>`; republicar borra las fotos que ya no se usan y nunca toca las carpetas de otros menús. La dirección (slug) se fija al publicar por primera vez: el QR no cambia.
+- **Clave de GitHub:** solo en el navegador; el respaldo la quita y restaurar conserva la del equipo.
+- **Mensaje:** `{menu}` es el enlace de la muestra publicada del prospecto; si no hay, esa línea no se envía.
+- **Mapa:** las cadenas se reconocen por la etiqueta `brand` de OpenStreetMap; los pines cercanos se agrupan (leaflet.markercluster).
