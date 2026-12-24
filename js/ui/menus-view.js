@@ -161,7 +161,7 @@
     let y = 0;
     try { y = f.contentWindow ? f.contentWindow.scrollY : 0; } catch (err) { y = 0; }
     f.onload = () => { try { if (y) f.contentWindow.scrollTo({ top: y, behavior: 'instant' }); } catch (err) { /* sin acceso */ } };
-    f.srcdoc = MR.renderMenuHtml(menu, { agency: app.settings.agency, countryCode: app.settings.countryCode });
+    f.srcdoc = MR.renderMenuHtml(menu, { agency: app.settings.agency, countryCode: app.settings.countryCode, preview: true });
   }
 
   /* Guarda el menú que se estaba editando al momento del cambio, aunque ya se haya salido del editor. */

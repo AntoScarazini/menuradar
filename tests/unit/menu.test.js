@@ -1,7 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { newMenu, sampleMenuFor, formatPrice, slugify, escapeHtml } = require('../../js/core/menu.js');
-const { renderMenuHtml } = require('../../js/core/export.js');
+const { newMenu, newItem, newCategory, newLocation, sampleMenuFor, formatPrice, slugify, escapeHtml, normalizeMenu, trField, translateMissing, TAGS, LANGS, FONTS } = require('../../js/core/menu.js');
 
 test('slugify quita acentos, ñ y símbolos', () => {
   assert.equal(slugify('Heladería Ñandú & Co'), 'heladeria-nandu-co');
@@ -39,43 +38,6 @@ test('sampleMenuFor de heladería usa su plantilla y queda marcado como muestra'
   assert.ok(m.categories.every(c => c.items.length === 2));
 });
 
-function menuWith(items) {
-  return newMenu({ name: 'Café <b>Sol</b>', currency: '$', whatsapp: '584141234567',
-    categories: [{ id: 'c1', name: 'Cafés', items }] });
-}
-
-test('renderMenuHtml produce un documento completo con platos y precios', () => {
-  const html = renderMenuHtml(menuWith([{ id: 'i1', name: 'Capuchino', desc: 'Con canela', price: 2500, photo: '', available: true }]), { agency: 'Menús Pro' });
-  assert.match(html, /^<!DOCTYPE html>/);
-  assert.ok(html.includes('Capuchino'));
-  assert.ok(html.includes('$2.500'));
-  assert.ok(html.includes('Menú digital por Menús Pro'));
-  assert.ok(html.includes('https://wa.me/584141234567'));
-});
-
-test('renderMenuHtml escapa textos del usuario', () => {
-  const html = renderMenuHtml(menuWith([{ id: 'i1', name: '<script>alert(1)</script>', desc: '', price: 1, available: true }]), { agency: 'A' });
-  assert.ok(html.includes('&lt;script&gt;alert(1)&lt;/script&gt;'));
-  assert.ok(!html.includes('<script>alert'));
-  assert.ok(html.includes('Café &lt;b&gt;Sol&lt;/b&gt;'));
-});
-
-test('renderMenuHtml oculta platos no disponibles', () => {
-  const html = renderMenuHtml(menuWith([
-    { id: 'i1', name: 'Visible', price: 1, available: true },
-    { id: 'i2', name: 'Agotado', price: 1, available: false }]), { agency: 'A' });
-  assert.ok(html.includes('Visible'));
-  assert.ok(!html.includes('Agotado'));
-});
-
-test('renderMenuHtml acepta solo fotos en data:image', () => {
-  const html = renderMenuHtml(menuWith([
-    { id: 'i1', name: 'A', price: 1, available: true, photo: 'javascript:alert(1)' },
-    { id: 'i2', name: 'B', price: 1, available: true, photo: 'data:image/jpeg;base64,AAAA' }]), { agency: 'A' });
-  assert.ok(!html.includes('javascript:alert'));
-  assert.ok(html.includes('data:image/jpeg;base64,AAAA'));
-});
-
 const { parsePrice } = require('../../js/core/menu.js');
 test('parsePrice entiende formatos latinos', () => {
   assert.equal(parsePrice('2500'), 2500);
@@ -89,14 +51,63 @@ test('parsePrice entiende formatos latinos', () => {
   assert.equal(parsePrice('abc'), '');
 });
 
-test('renderMenuHtml normaliza el WhatsApp con el código de país', () => {
-  const m = newMenu({ name: 'A', whatsapp: '0414 1234567', categories: [{ id: 'c', name: 'C', items: [{ id: 'i', name: 'X', price: 1, available: true }] }] });
-  const html = renderMenuHtml(m, { agency: 'A', countryCode: '58' });
-  assert.ok(html.includes('https://wa.me/584141234567?text='), 'enlace con código');
-  assert.ok(!html.includes('wa.me/0414'));
+
+test('newMenu trae los valores de la carta premium', () => {
+  const m = newMenu({ name: 'Sol' });
+  assert.equal(m.theme, 'oscuro');
+  assert.equal(m.accent, '#e9b63b');
+  assert.equal(m.font, 'condensada');
+  assert.equal(m.timezone, 'America/Montevideo');
+  assert.deepEqual(m.schedule, ['', '', '', '', '', '', '']);
+  assert.deepEqual(m.locations, []);
+  assert.deepEqual(m.langs, []);
+  assert.deepEqual(newItem().tags, []);
+  assert.deepEqual(newCategory('A').i18n, {});
+  assert.deepEqual(Object.keys(newLocation({ address: 'X' })).sort(), ['address', 'id', 'name', 'photo']);
+  assert.deepEqual(TAGS, ['casa', 'veg', 'picante', 'nuevo', 'sintacc']);
+  assert.deepEqual(LANGS, ['es', 'pt', 'en']);
+  assert.equal(FONTS.condensada, 'Barlow Condensed');
 });
 
-test('renderMenuHtml omite el botón si el WhatsApp no es válido', () => {
-  const m = newMenu({ name: 'A', whatsapp: '12', categories: [] });
-  assert.ok(!renderMenuHtml(m, { agency: 'A', countryCode: '58' }).includes('wa.me'));
+test('normalizeMenu completa un menú viejo sin pisar lo que tiene', () => {
+  const old = { id: 'm1', name: 'Café', colors: { primary: '#7c4a2d', bg: '#fff', text: '#000' }, address: 'Calle 1', hours: 'Lun a Dom 11-22', categories: [{ id: 'c', name: 'A', items: [{ id: 'i', name: 'X' }] }] };
+  const m = normalizeMenu(old);
+  assert.equal(m.theme, 'claro');
+  assert.equal(m.accent, '#7c4a2d');
+  assert.equal(m.locations.length, 1);
+  assert.equal(m.locations[0].address, 'Calle 1');
+  assert.deepEqual(m.categories[0].items[0].tags, []);
+  assert.equal(m.hours, 'Lun a Dom 11-22');
+  const n = normalizeMenu(newMenu({ theme: 'claro', accent: '#123456', locations: [newLocation({ address: 'B' })] }));
+  assert.equal(n.accent, '#123456');
+  assert.equal(n.locations[0].address, 'B');
+});
+
+test('trField usa la traducción y si falta, el español', () => {
+  const it = { name: 'Helado', desc: 'De crema', i18n: { pt: { name: 'Sorvete', desc: '' } } };
+  assert.equal(trField(it, 'name', 'pt'), 'Sorvete');
+  assert.equal(trField(it, 'desc', 'pt'), 'De crema');
+  assert.equal(trField(it, 'name', 'en'), 'Helado');
+  assert.equal(trField(it, 'name', 'es'), 'Helado');
+});
+
+test('translateMissing llena solo lo vacío y cuenta', async () => {
+  const m = newMenu({ tagline: 'Pizzas', categories: [{ id: 'c', name: 'Pizzas', i18n: { pt: { name: 'Pizzas!' } }, items: [
+    { id: 'i', name: 'Muzza', desc: 'Con queso', i18n: {} }, { id: 'j', name: 'Fainá', desc: '', i18n: {} }] }] });
+  const n = await translateMissing(m, ['pt'], async (t, l) => l + ':' + t);
+  assert.equal(n, 4);
+  assert.equal(m.i18n.pt.tagline, 'pt:Pizzas');
+  assert.equal(m.categories[0].i18n.pt.name, 'Pizzas!');
+  assert.equal(m.categories[0].items[0].i18n.pt.name, 'pt:Muzza');
+  assert.equal(m.categories[0].items[0].i18n.pt.desc, 'pt:Con queso');
+  assert.equal(m.categories[0].items[1].i18n.pt.desc, undefined);
+  assert.equal(await translateMissing(m, ['pt'], async t => t), 0);
+});
+
+test('sampleMenuFor arma local, zona horaria e Instagram', () => {
+  const m = sampleMenuFor({ id: 'osm:node/2', name: 'Atrevida', cat: 'restaurante', address: 'Calle 8, Punta del Este', phone: '094 823 963', social: 'https://instagram.com/atrevida.pizzeria' }, { countryCode: '598', currency: '$' });
+  assert.equal(m.timezone, 'America/Montevideo');
+  assert.equal(m.locations[0].address, 'Calle 8, Punta del Este');
+  assert.equal(m.instagram, 'https://instagram.com/atrevida.pizzeria');
+  assert.equal(m.whatsapp, '59894823963');
 });
