@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { chromium, startServer, openApp, check } from './helpers.mjs';
+import { routeGitHub } from './github-fake.mjs';
 
 const server = await startServer();
 const browser = await chromium.launch();
@@ -46,6 +47,23 @@ try {
   await page.click('#dlg-ok');
   await page.waitForFunction(() => document.querySelector('#toast').textContent.includes('no es un respaldo válido'));
   check(true, 'un archivo que no es respaldo se rechaza con aviso');
+
+  const gh = await routeGitHub(page);
+  await page.fill('#s-gh-repo', 'prueba/menus');
+  await page.fill('#s-gh-token', 'ghp_mala');
+  await page.click('#s-gh-test');
+  await page.waitForFunction(() => document.querySelector('#s-gh-msg').textContent.includes('no es válida'));
+  check(true, 'probar conexión con una clave mala da el error en español');
+  await page.fill('#s-gh-token', ' ' + gh.token + ' ');
+  await page.click('#s-gh-test');
+  await page.waitForFunction(() => document.querySelector('#s-gh-msg').textContent.includes('Conectado'));
+  check((await page.textContent('#s-gh-msg')) === 'Conectado a prueba/menus', 'probar conexión: ' + await page.textContent('#s-gh-msg'));
+  await page.waitForTimeout(600);
+  await page.reload();
+  await page.waitForSelector('#s-gh-repo');
+  check(await page.inputValue('#s-gh-repo') === 'prueba/menus', 'el repositorio se guarda');
+  check(await page.evaluate(() => MR.app.settings.github.token) === 'ghp_prueba', 'la clave se guarda sin espacios');
+  check(await page.getAttribute('#s-gh-token', 'type') === 'password', 'la clave no se muestra');
   check(errors.length === 0, 'sin errores de JavaScript: ' + errors.join(' | '));
   await context.close();
 } finally {

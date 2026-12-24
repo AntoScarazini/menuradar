@@ -60,7 +60,7 @@
 
   function card(p) {
     const phone = MR.normalizePhone(p.phone, app.settings.countryCode);
-    const wa = phone ? MR.waLink(phone, MR.pitchText(p, app.settings)) : '';
+    const wa = phone ? MR.waLink(phone, MR.pitchText(p, app.settings, { menuUrl: app.menuLinks.get(p.id) })) : '';
     const s = p.score != null ? p : Object.assign({}, p, MR.scoreBusiness(p));
     return `<article class="lead st-${e(p.status)}" data-id="${e(p.id)}">
       <div class="lead-top"><span class="bc-cat">${e(MR.categoryById(p.cat).one)}</span><span class="pill ${e(s.level)}">${e(s.score)}</span></div>

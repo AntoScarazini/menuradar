@@ -250,7 +250,7 @@
   function showCard(b) {
     const saved = S.saved.has(b.id);
     const phone = MR.normalizePhone(b.phone, app.settings.countryCode);
-    const wa = phone ? MR.waLink(phone, MR.pitchText(b, app.settings)) : '';
+    const wa = phone ? MR.waLink(phone, MR.pitchText(b, app.settings, { menuUrl: app.menuLinks.get(b.id) })) : '';
     const card = $('#biz-card');
     card.innerHTML = `
       <div class="bc-top"><span class="bc-cat">${e(MR.categoryById(b.cat).one)}${b.cuisine ? ' · ' + e(b.cuisine) : ''}</span>

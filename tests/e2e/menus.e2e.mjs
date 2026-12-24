@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import { chromium, startServer, openApp, check } from './helpers.mjs';
+import { routeGitHub } from './github-fake.mjs';
 
 const server = await startServer();
 const browser = await chromium.launch();
@@ -51,6 +52,7 @@ try {
   await page.reload();
   await page.click('.menu-card');
   await page.waitForSelector('#m-name');
+  await page.click('details.other-pub summary');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#m-download')]);
   check(dl.suggestedFilename() === 'heladeria-prueba.html', 'nombre del archivo: ' + dl.suggestedFilename());
   const html = fs.readFileSync(await dl.path(), 'utf8');
@@ -219,6 +221,51 @@ try {
     await page.check('#lang-en');
     check(await page.locator('#m-translate').count() === 0, 'sin traductor no aparece el botón');
     check((await page.textContent('#langs-box')).includes('Chrome'), 'avisa que la traducción automática es en Chrome');
+    check(errors.length === 0, 'sin errores de JavaScript: ' + errors.join(' | '));
+    await context.close();
+  }
+  console.log('Menús: publicar en GitHub');
+  {
+    const { page, errors, context } = await openApp(browser, server, { hash: '#menus' });
+    const gh = await routeGitHub(page);
+    await page.waitForSelector('#menu-new');
+    await page.evaluate(t => MR.app.saveSettings({ github: { token: t, repo: 'prueba/menus' } }), gh.token);
+    await page.click('#menu-new');
+    await page.fill('#m-name', 'Heladería Prueba');
+    await page.click('.cat:first-child .add-item');
+    await page.locator('.cat:first-child .item').last().locator('.i-name').fill('Copa');
+    check((await page.textContent('#m-publish')).trim() === 'Publicar', 'el botón dice "Publicar"');
+    await page.click('#m-publish');
+    await page.waitForFunction(() => { const a = document.querySelector('#m-public-link'); return a && a.offsetParent && a.textContent.includes('github.io'); });
+    check((await page.textContent('#m-public-link')) === 'https://prueba.github.io/menus/heladeria-prueba/', 'muestra el enlace público: ' + await page.textContent('#m-public-link'));
+    check((await page.textContent('#toast')).includes('Publicado. Puede tardar un minuto en verse.'), 'aviso de publicado');
+    await page.waitForSelector('#qr svg');
+    check(true, 'muestra el QR del enlace publicado');
+    check((gh.filesNow()['heladeria-prueba/index.html'] || '').includes('Copa'), 'la carta quedó en el repositorio');
+    const saved = await page.evaluate(async () => (await MR.app.store.all('menus'))[0]);
+    check(saved.slug === 'heladeria-prueba' && saved.publishedAt > 0 && saved.publicUrl.endsWith('/heladeria-prueba/'), 'el menú guarda slug, enlace y fecha');
+    check((await page.textContent('#m-publish')).trim() === 'Publicar cambios', 'después dice "Publicar cambios"');
+
+    await page.fill('#m-name', 'Heladería Prueba Centro');
+    const commits = () => gh.calls.filter(c => c.method === 'PATCH').length;
+    await page.click('#m-publish');
+    await page.waitForFunction(() => !document.querySelector('#m-publish').disabled);
+    await page.waitForTimeout(100);
+    check(commits() === 2, 'publicar cambios hace un commit nuevo');
+    const files = gh.filesNow();
+    check(files['heladeria-prueba/index.html'].includes('Centro') && !Object.keys(files).some(f => f.startsWith('heladeria-prueba-centro/')), 'publicar cambios usa la misma dirección');
+
+    gh.state.status = 401;
+    await page.click('#m-publish');
+    await page.waitForFunction(() => document.querySelector('#pub-msg').textContent.includes('no es válida'));
+    check((await page.textContent('#pub-msg')) === 'La clave de GitHub no es válida o venció. Crea una nueva en Ajustes.', 'error 401 en español');
+    check(!(await page.isDisabled('#m-publish')) && (await page.textContent('#m-publish')).trim() === 'Publicar cambios', 'el botón vuelve a estar activo');
+    gh.state.status = null;
+
+    await page.evaluate(() => MR.app.saveSettings({ github: { token: '', repo: '' } }));
+    await page.click('#m-publish');
+    await page.waitForFunction(() => location.hash === '#ajustes');
+    check((await page.textContent('#toast')).includes('Configura GitHub en Ajustes para publicar.'), 'sin configurar, lleva a Ajustes con aviso');
     check(errors.length === 0, 'sin errores de JavaScript: ' + errors.join(' | '));
     await context.close();
   }

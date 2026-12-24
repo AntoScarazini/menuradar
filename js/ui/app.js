@@ -33,6 +33,19 @@
     d.onkeydown = e => { if (e.key === 'Escape') close(false); };
   });
 
+  /* Enlace público del menú de cada prospecto, para ponerlo en el primer WhatsApp. */
+  app.menuLinks = new Map();
+  app.refreshMenuLinks = async () => {
+    const menus = await app.store.all('menus').catch(() => []);
+    const links = new Map(), when = new Map();
+    for (const m of menus) {
+      if (!m.prospectId || !m.publicUrl) continue;
+      const t = m.publishedAt || m.updatedAt || 0;
+      if (!links.has(m.prospectId) || t > when.get(m.prospectId)) { links.set(m.prospectId, m.publicUrl); when.set(m.prospectId, t); }
+    }
+    app.menuLinks = links;
+  };
+
   app.saveSettings = async patch => {
     app.settings = Object.assign({}, app.settings, patch, { id: 'main' });
     await app.store.put('settings', app.settings);
@@ -94,6 +107,7 @@
     const stored = (await app.store.get('settings', 'main').catch(() => null)) || null;
     app.settings = MR.migrateSettings(stored);
     if (stored && JSON.stringify(stored) !== JSON.stringify(app.settings)) await app.store.put('settings', app.settings).catch(() => {});
+    await app.refreshMenuLinks();
     for (const b of document.querySelectorAll('.rail-btn')) b.addEventListener('click', () => app.go(b.dataset.view));
     window.addEventListener('hashchange', () => show(location.hash.slice(1)));
     show(location.hash.slice(1) || 'prospeccion');

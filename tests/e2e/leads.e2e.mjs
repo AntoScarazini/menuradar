@@ -15,6 +15,8 @@ try {
     await MR.app.store.put('prospects', { id: 'osm:node/2', source: 'osm', name: 'Pizzaria Dois', cat: 'restaurante', lat: -22.75, lon: -45.6,
       address: '', phone: '', website: 'https://x.org', hasWebsite: true, hours: '', cuisine: '', rating: null, reviews: null,
       score: 40, level: 'bajo', reasons: [], status: 'nuevo', notes: '', savedAt: now - 1000, updatedAt: now - 1000, menuId: null });
+    const m = MR.newMenu({ name: 'Café Sol', prospectId: 'osm:node/1', isSample: true, publicUrl: 'https://prueba.github.io/menus/cafe-sol/', publishedAt: now });
+    await MR.app.store.put('menus', m);
   });
   await page.reload();
   await page.waitForSelector('.lead');
@@ -23,6 +25,7 @@ try {
   check((await card.locator('h3').textContent()) === 'Café <b>Sol</b>', 'nombre se ve literal, sin HTML');
   check((await card.locator('a.lead-wa').getAttribute('href')).startsWith('https://wa.me/59894123456?text='), 'WhatsApp con código de país');
   check(await page.locator('.lead[data-id="osm:node/2"] a.lead-wa').count() === 0, 'sin teléfono no hay botón de WhatsApp');
+  check((await card.locator('a.lead-wa').getAttribute('href')).includes(encodeURIComponent('https://prueba.github.io/menus/cafe-sol/')), 'el WhatsApp lleva el enlace de su menú de muestra');
 
   await card.locator('select.stage').selectOption('contactado');
   await card.locator('textarea.notes').fill('Llamar el lunes');

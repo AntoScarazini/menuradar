@@ -8,13 +8,16 @@
     ['506', 'Costa Rica'], ['502', 'Guatemala'], ['503', 'El Salvador'], ['504', 'Honduras'], ['505', 'Nicaragua'],
     ['1', 'EE. UU., Puerto Rico, Rep. Dominicana'], ['34', 'España']
   ];
-  let app, el, timer;
+  let app, el, timer, ghTimer;
 
   function init(a, root) {
     app = a; el = root;
-    el.addEventListener('input', ev => { if (ev.target.dataset.s) { queue(); if (ev.target.id === 's-pitch' || ev.target.id === 's-agency') preview(); } });
+    el.addEventListener('input', ev => {
+      if (ev.target.dataset.s) { queue(); if (ev.target.id === 's-pitch' || ev.target.id === 's-agency') preview(); }
+      if (ev.target.id === 's-gh-repo' || ev.target.id === 's-gh-token') { clearTimeout(ghTimer); ghTimer = setTimeout(saveGitHub, 400); }
+    });
     el.addEventListener('change', onChange);
-    el.addEventListener('focusout', ev => { if (ev.target.dataset.s) flush(); });
+    el.addEventListener('focusout', ev => { if (ev.target.dataset.s) flush(); if (ev.target.id === 's-gh-repo' || ev.target.id === 's-gh-token') saveGitHub(); });
     el.addEventListener('click', onClick);
   }
 
@@ -30,7 +33,7 @@
         <section class="box">
           <h2>Tu marca</h2>
           <label class="fld"><span>Nombre de tu agencia o marca</span><input id="s-agency" data-s="agency" value="${e(s.agency)}"></label>
-          <p class="hint">Aparece al pie de cada menú ("Menú digital por …") y en tu mensaje de presentación.</p>
+          <p class="hint">Aparece al pie de cada carta ("Carta digital por …") y en tu mensaje de presentación.</p>
           <div class="f2" style="margin-top:12px">
             <label class="fld"><span>País (código para WhatsApp)</span><select id="s-country" data-s="countryCode">
               ${COUNTRIES.map(([c, n]) => `<option value="${c}"${c === s.countryCode ? ' selected' : ''}>${e(n)} (+${c})</option>`).join('')}
@@ -55,6 +58,22 @@
           <p class="msg small" id="s-google-msg"></p>
           <p class="hint">Si cambias la clave, recarga la página.</p>
         </section>
+        <section class="box" id="gh-box">
+          <h2>Publicar en GitHub</h2>
+          <p class="hint">Tus cartas se publican gratis en tu cuenta de GitHub, cada una con su dirección. Se hace una sola vez:</p>
+          <ol class="gh-steps">
+            <li><a href="https://github.com/new" target="_blank" rel="noopener">Crea el repositorio</a> <b>menus</b>, público, con la casilla <b>Add a README</b> marcada.</li>
+            <li>En el repositorio, entra a <b>Settings → Pages</b> y elige <b>Deploy from a branch</b>, rama <b>main</b>, carpeta <b>/ (root)</b>.</li>
+            <li><a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Crea una clave</a> fine-grained, solo para ese repositorio, con permiso <b>Contents: Read and write</b>. Pégala abajo.</li>
+          </ol>
+          <div class="f2" style="margin-top:12px">
+            <label class="fld"><span>Repositorio</span><input id="s-gh-repo" value="${e((s.github || {}).repo || '')}" placeholder="tu-usuario/menus" autocapitalize="off" autocomplete="off" spellcheck="false"></label>
+            <label class="fld"><span>Clave de GitHub</span><input id="s-gh-token" type="password" value="${e((s.github || {}).token || '')}" placeholder="github_pat_…" autocomplete="off" spellcheck="false"></label>
+          </div>
+          <div class="row" style="margin-top:10px"><button class="btn" id="s-gh-test" type="button">Probar conexión</button></div>
+          <p class="msg small" id="s-gh-msg"></p>
+          <p class="hint">La clave se guarda solo en este navegador: no va en el respaldo ni en las cartas.</p>
+        </section>
         <section class="box">
           <h2>Respaldo</h2>
           <p class="hint">Tus prospectos y menús viven solo en este navegador. Descarga un respaldo de vez en cuando y úsalo para pasar todo a otro equipo.</p>
@@ -78,7 +97,7 @@
   function collect() {
     const patch = {};
     for (const n of el.querySelectorAll('[data-s]')) patch[n.dataset.s] = n.value.trim();
-    if (!patch.agency) patch.agency = 'Mi agencia';
+    if (!patch.agency) patch.agency = MR.DEFAULT_SETTINGS.agency;
     return patch;
   }
   function queue() { clearTimeout(timer); timer = setTimeout(flush, 500); }
@@ -125,7 +144,31 @@
     }
   }
 
+  function ghFields() {
+    return { repo: val('#s-gh-repo').trim().replace(/^https:\/\/github\.com\//i, '').replace(/\/+$/, ''), token: val('#s-gh-token').trim() };
+  }
+  async function saveGitHub() {
+    clearTimeout(ghTimer);
+    const gh = ghFields(), cur = app.settings.github || {};
+    if (gh.repo === cur.repo && gh.token === cur.token) return;
+    await app.saveSettings({ github: Object.assign({}, cur, gh) });
+  }
+
   async function onClick(ev) {
+    if (ev.target.closest('#s-gh-test')) {
+      const msg = el.querySelector('#s-gh-msg'), btn = el.querySelector('#s-gh-test');
+      await saveGitHub();
+      btn.disabled = true;
+      msg.textContent = 'Probando…';
+      msg.classList.remove('ok');
+      try {
+        const r = await MR.checkAccess(app.settings.github);
+        msg.textContent = 'Conectado a ' + r.fullName;
+        msg.classList.add('ok');
+      } catch (err) { msg.textContent = err.message; }
+      finally { btn.disabled = false; }
+      return;
+    }
     if (!ev.target.closest('#bk-download')) return;
     await flush();
     const data = MR.stripSecrets(await app.store.exportAll());

@@ -133,16 +133,22 @@
           <div class="phone"><iframe id="m-preview" title="Vista previa del menú" sandbox="allow-popups allow-same-origin"></iframe></div>
           <section class="box publish">
             <h2>Publicar</h2>
-            <ol class="steps">
-              <li><b>Descarga el menú.</b> Es una sola página con todo adentro, fotos incluidas.
-                <div class="row"><button class="btn primary" id="m-download" type="button">Descargar menú (.html)</button><button class="btn" id="m-open" type="button">Ver en pantalla completa</button></div></li>
-              <li><b>Súbelo gratis a internet.</b> Por ejemplo en <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">Netlify Drop</a> (arrastras el archivo; con cuenta gratis queda fijo) o en GitHub Pages.</li>
-              <li><b>Pega aquí el enlace público</b> para crear su código QR.
-                <label class="fld"><span>Enlace del menú</span><input id="m-url" type="url" inputmode="url" placeholder="https://…" value="${e(menu.publicUrl)}"></label>
-                <p class="msg small" id="qr-msg"></p>
-                <div class="qr-box" id="qr-box" hidden><div id="qr"></div>
-                  <div class="row"><button class="btn primary" id="qr-download" type="button">Descargar QR (PNG)</button><button class="btn" id="qr-copy" type="button">Copiar enlace</button></div></div></li>
-            </ol>
+            <p class="hint">La carta queda en internet, en tu GitHub, con su código QR para las mesas. Cada cambio se vuelve a publicar con el mismo enlace.</p>
+            <div class="row" style="margin-top:10px"><button class="btn primary" id="m-publish" type="button">${menu.publishedAt ? 'Publicar cambios' : 'Publicar'}</button></div>
+            <p class="msg small" id="pub-msg"></p>
+            <p class="pub-link" ${menu.publicUrl ? '' : 'hidden'}><a id="m-public-link" href="${e(menu.publicUrl)}" target="_blank" rel="noopener">${e(menu.publicUrl)}</a></p>
+            <div class="qr-box" id="qr-box" hidden><div id="qr"></div>
+              <div class="row"><button class="btn primary" id="qr-download" type="button">Descargar QR (PNG)</button><button class="btn" id="qr-copy" type="button">Copiar enlace</button></div></div>
+            <details class="other-pub"><summary>Otras formas de publicar</summary>
+              <ol class="steps">
+                <li><b>Descarga la carta.</b> Es una sola página con todo adentro, fotos incluidas.
+                  <div class="row"><button class="btn" id="m-download" type="button">Descargar carta (.html)</button><button class="btn" id="m-open" type="button">Ver en pantalla completa</button></div></li>
+                <li><b>Súbela a internet</b>, por ejemplo en <a href="https://app.netlify.com/drop" target="_blank" rel="noopener">Netlify Drop</a>.</li>
+                <li><b>Pega aquí el enlace público</b> para crear su código QR.
+                  <label class="fld"><span>Enlace de la carta</span><input id="m-url" type="url" inputmode="url" placeholder="https://…" value="${e(menu.publicUrl)}"></label>
+                  <p class="msg small" id="qr-msg"></p></li>
+              </ol>
+            </details>
           </section>
         </aside>
       </div>`;
@@ -275,6 +281,7 @@
       if (!m) return;
       m.updatedAt = Date.now();
       await app.store.put('menus', m);
+      await app.refreshMenuLinks();
       if (m === menu) refreshPreview();
     };
     if (now) return pending();
@@ -386,6 +393,7 @@
     if (act && act.dataset.act === 'del-menu') {
       if (!(await app.confirm(`¿Eliminar el menú de ${menu.name}? No se puede deshacer.`, 'Eliminar'))) return;
       await app.store.del('menus', menu.id);
+      await app.refreshMenuLinks();
       menu = null;
       app.toast('Menú eliminado');
       return renderList();
@@ -442,6 +450,7 @@
       window.open(url, '_blank', 'noopener');
       return setTimeout(() => URL.revokeObjectURL(url), 60000);
     }
+    if (t.closest('#m-publish')) return publish();
     if (t.closest('#qr-download')) return downloadQr();
     if (t.closest('#qr-copy')) {
       try { await navigator.clipboard.writeText(menu.publicUrl); app.toast('Enlace copiado'); }
@@ -468,19 +477,57 @@
     renderCats(); save(true);
   }
 
+  /* ---------- Publicar ---------- */
+  async function publish() {
+    const gh = app.settings.github || {};
+    if (!String(gh.token || '').trim() || !String(gh.repo || '').trim()) {
+      await flushSave();
+      app.go('ajustes');
+      app.toast(MR.PUBLISH_ERRORS.config);
+      return;
+    }
+    await flushSave();
+    const m = menu, btn = el.querySelector('#m-publish'), msg = el.querySelector('#pub-msg');
+    btn.disabled = true;
+    btn.textContent = 'Publicando…';
+    msg.textContent = '';
+    try {
+      const taken = new Set((await app.store.all('menus')).filter(x => x.id !== m.id && x.slug).map(x => x.slug));
+      const r = await MR.publishMenu(m, { token: gh.token, repo: gh.repo, agency: app.settings.agency, countryCode: app.settings.countryCode, takenSlugs: taken });
+      Object.assign(m, { slug: r.slug, publicUrl: r.url, publishedAt: Date.now(), updatedAt: Date.now() });
+      await app.store.put('menus', m);
+      await app.refreshMenuLinks();
+      app.toast('Publicado. Puede tardar un minuto en verse.');
+      if (m === menu && btn.isConnected) showLink();
+    } catch (err) {
+      if (btn.isConnected) msg.textContent = err.message;
+      else app.toast(err.message);
+    } finally {
+      if (btn.isConnected) { btn.disabled = false; btn.textContent = m.publishedAt ? 'Publicar cambios' : 'Publicar'; }
+    }
+  }
+
+  function showLink() {
+    const a = el.querySelector('#m-public-link');
+    a.href = menu.publicUrl; a.textContent = menu.publicUrl;
+    a.parentNode.hidden = !menu.publicUrl;
+    el.querySelector('#m-url').value = menu.publicUrl;
+    if (menu.publicUrl) renderQr(); else el.querySelector('#qr-box').hidden = true;
+  }
+
   /* ---------- QR ---------- */
   function setUrl(raw) {
     const v = String(raw || '').trim();
     const msg = el.querySelector('#qr-msg');
     msg.textContent = '';
-    if (!v) { menu.publicUrl = ''; el.querySelector('#qr-box').hidden = true; return save(true); }
+    if (!v) { menu.publicUrl = ''; showLink(); return save(true); }
     if (!/^https?:\/\/[^\s.]+\.[^\s]+$/i.test(v)) {
       msg.textContent = 'El enlace debe empezar con https:// (cópialo completo desde el navegador).';
       el.querySelector('#qr-box').hidden = true;
       return;
     }
     menu.publicUrl = v;
-    renderQr();
+    showLink();
     save(true);
   }
 

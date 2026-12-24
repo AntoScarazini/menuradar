@@ -61,6 +61,15 @@ svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-lin
 .msg{margin:0;font-size:13.5px;color:#ffb4bb;min-height:0}
 .msg:empty{display:none}
 .msg.small{font-size:12.5px;margin-top:6px}
+.msg.ok{color:#86efac}
+.gh-steps{margin:10px 0 0;padding-left:20px;font-size:13.5px;color:var(--mute);display:grid;gap:6px}
+.gh-steps b{color:#fff}
+.gh-steps a{color:#ff7a84}
+.pub-link{margin:10px 0 0;font-size:13.5px;overflow-wrap:anywhere}
+.pub-link a{color:#86efac;font-weight:600}
+details.other-pub{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+details.other-pub>summary{cursor:pointer;font-size:13px;font-weight:700;color:var(--mute);padding:4px 0}
+details.other-pub .steps{margin-top:10px}
 .results{display:flex;flex-direction:column}
 .sum{margin:0 0 8px;color:var(--mute);font-size:13px}
 .sum b{color:#fff}
