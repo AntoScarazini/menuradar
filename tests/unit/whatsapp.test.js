@@ -1,6 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const { normalizePhone, waLink, pitchText } = require('../../js/core/whatsapp.js');
+const { DEFAULT_SETTINGS } = require('../../js/core/store.js');
 
 test('normalizePhone quita el 0 troncal y agrega el código de país', () => {
   assert.equal(normalizePhone('0414-123 4567', '58'), '584141234567');
@@ -50,4 +51,17 @@ test('Argentina: celular local con 15 pasa a 549 + área + número', () => {
 test('Argentina: internacional sin el 9 de celulares lo agrega', () => {
   assert.equal(normalizePhone('+54 11 2345-6789', '58'), '5491123456789');
   assert.equal(normalizePhone('+54 9 11 2345-6789', '58'), '5491123456789');
+});
+
+test('pitchText pone el enlace del menú de muestra en {menu}', () => {
+  const t = pitchText({ name: 'Luna' }, DEFAULT_SETTINGS, { menuUrl: 'https://x.github.io/menus/luna/' });
+  assert.ok(t.split('\n')[1].includes('https://x.github.io/menus/luna/'));
+  assert.ok(t.includes('Luna'));
+});
+
+test('pitchText sin menú publicado quita la línea de {menu}', () => {
+  const t = pitchText({ name: 'Luna' }, DEFAULT_SETTINGS);
+  assert.ok(!t.includes('{menu}'));
+  assert.ok(!t.includes('Te preparé'));
+  assert.equal(t.split('\n').length, 3);
 });

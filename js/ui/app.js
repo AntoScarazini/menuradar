@@ -91,7 +91,9 @@
       app.store = memoryStore();
       setTimeout(() => app.toast('Este navegador no permite guardar datos: lo que hagas se perderá al cerrar.'), 600);
     }
-    app.settings = Object.assign({}, MR.DEFAULT_SETTINGS, (await app.store.get('settings', 'main').catch(() => null)) || {});
+    const stored = (await app.store.get('settings', 'main').catch(() => null)) || null;
+    app.settings = MR.migrateSettings(stored);
+    if (stored && JSON.stringify(stored) !== JSON.stringify(app.settings)) await app.store.put('settings', app.settings).catch(() => {});
     for (const b of document.querySelectorAll('.rail-btn')) b.addEventListener('click', () => app.go(b.dataset.view));
     window.addEventListener('hashchange', () => show(location.hash.slice(1)));
     show(location.hash.slice(1) || 'prospeccion');

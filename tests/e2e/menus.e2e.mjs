@@ -46,7 +46,7 @@ try {
   const order = await page.evaluate(async () => (await MR.app.store.all('menus'))[0].categories.at(-1).items.map(i => i.name));
   check(order[0] === 'Barquilla' && order[1] === 'Copa doble', 'subir un plato cambia el orden');
 
-  await page.fill('#m-whatsapp', '0414 1234567');
+  await page.fill('#m-whatsapp', '094 123 456');
   await page.waitForTimeout(500);
   await page.reload();
   await page.click('.menu-card');
@@ -55,7 +55,7 @@ try {
   check(dl.suggestedFilename() === 'heladeria-prueba.html', 'nombre del archivo: ' + dl.suggestedFilename());
   const html = fs.readFileSync(await dl.path(), 'utf8');
   check(html.startsWith('<!DOCTYPE html>') && html.includes('Copa doble') && html.includes('data:image/jpeg'), 'menú descargado con platos y foto');
-  check(html.includes('https://wa.me/584141234567?text='), 'WhatsApp del menú exportado con código de país aunque no se salió del campo');
+  check(html.includes('https://wa.me/59894123456?text='), 'WhatsApp del menú exportado con código de país aunque no se salió del campo');
 
   for (let i = 0; i < 6; i++) await page.click('.cat:last-child .add-item');
   const names = page.locator('.cat:last-child .item .i-name');

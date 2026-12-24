@@ -21,12 +21,16 @@ try {
   check((await page.textContent('#s-google-msg')).includes('clave'), 'pide la clave al activar Google sin clave');
   check(!(await page.isChecked('#s-google')), 'Google queda apagado sin clave');
 
+  check((await page.textContent('#s-pitch-preview')).includes('Querés'), 'el mensaje por defecto va en "vos"');
+  await page.evaluate(() => MR.app.saveSettings({ github: { token: 'ghp_secreto123', repo: 'prueba/menus' } }));
   await page.evaluate(() => MR.app.store.put('prospects', { id: 'osm:node/5', name: 'Respaldo Café', status: 'nuevo' }));
   const [dl] = await Promise.all([page.waitForEvent('download'), page.click('#bk-download')]);
   check(/^menuradar-respaldo-\d{4}-\d{2}-\d{2}\.json$/.test(dl.suggestedFilename()), 'nombre del respaldo: ' + dl.suggestedFilename());
   const file = await dl.path();
   const data = JSON.parse(fs.readFileSync(file, 'utf8'));
   check(data.version === 1 && data.prospects.some(p => p.name === 'Respaldo Café'), 'el respaldo contiene los prospectos');
+  check(!fs.readFileSync(file, 'utf8').includes('ghp_'), 'el respaldo no contiene la clave de GitHub');
+  check(data.settings[0].github.repo === 'prueba/menus', 'el respaldo conserva el repositorio');
 
   await page.evaluate(() => MR.app.store.del('prospects', 'osm:node/5'));
   await page.setInputFiles('#bk-file', file);
@@ -35,6 +39,7 @@ try {
   await page.waitForFunction(async () => !!(await MR.app.store.get('prospects', 'osm:node/5')));
   check(true, 'restaurar recupera los prospectos');
   check(await page.inputValue('#s-agency') === 'Menús Pro', 'los ajustes restaurados se muestran');
+  check(await page.evaluate(() => MR.app.settings.github.token) === 'ghp_secreto123', 'restaurar conserva la clave de GitHub del dispositivo');
 
   await page.setInputFiles('#bk-file', { name: 'otro.json', mimeType: 'application/json', buffer: Buffer.from('{"hola":1}') });
   await page.waitForSelector('#dlg:not([hidden])');

@@ -42,7 +42,7 @@
         <section class="box">
           <h2>Mensaje de presentación</h2>
           <label class="fld"><span>Se envía por WhatsApp desde el mapa y los prospectos</span><textarea id="s-pitch" data-s="pitch" rows="5">${e(s.pitch)}</textarea></label>
-          <p class="hint">Usa <b>{negocio}</b>, <b>{agencia}</b> y <b>{ciudad}</b>: se reemplazan solos.</p>
+          <p class="hint">Usa <b>{negocio}</b>, <b>{agencia}</b>, <b>{ciudad}</b> y <b>{menu}</b>: se reemplazan solos. <b>{menu}</b> es el enlace de su menú de muestra publicado; si no tiene, esa línea no se envía.</p>
           <p class="pitch-prev" id="s-pitch-preview"></p>
         </section>
         <section class="box">
@@ -71,7 +71,7 @@
   function preview() {
     const s = Object.assign({}, app.settings, { agency: val('#s-agency'), pitch: val('#s-pitch') });
     const p = el.querySelector('#s-pitch-preview');
-    if (p) p.textContent = MR.pitchText({ name: 'Heladería La Esquina', city: 'tu ciudad' }, s);
+    if (p) p.textContent = MR.pitchText({ name: 'Heladería La Esquina', city: 'tu ciudad' }, s, { menuUrl: 'https://tu-usuario.github.io/menus/heladeria-la-esquina/' });
   }
   const val = sel => { const n = el.querySelector(sel); return n ? n.value : ''; };
 
@@ -113,8 +113,10 @@
       if (!(await app.confirm('Restaurar reemplaza todos tus prospectos, menús y ajustes actuales por los del respaldo. ¿Continuar?', 'Restaurar'))) return;
       try {
         const data = JSON.parse(await file.text());
+        const token = (app.settings.github || {}).token || '';
         await app.store.importAll(data);
-        app.settings = Object.assign({}, MR.DEFAULT_SETTINGS, (await app.store.get('settings', 'main')) || {});
+        app.settings = MR.migrateSettings(await app.store.get('settings', 'main'));
+        if (token && !app.settings.github.token) await app.saveSettings({ github: Object.assign({}, app.settings.github, { token }) });
         render();
         app.toast('Respaldo restaurado');
       } catch (err) {
@@ -126,7 +128,7 @@
   async function onClick(ev) {
     if (!ev.target.closest('#bk-download')) return;
     await flush();
-    const data = await app.store.exportAll();
+    const data = MR.stripSecrets(await app.store.exportAll());
     const d = new Date();
     const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     app.download(`menuradar-respaldo-${stamp}.json`, JSON.stringify(data), 'application/json');

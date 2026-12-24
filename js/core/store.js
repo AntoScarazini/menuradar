@@ -5,15 +5,43 @@
   else { root.MR = root.MR || {}; Object.assign(root.MR, api); }
 })(typeof self !== 'undefined' ? self : this, function (root) {
   const TABLES = ['prospects', 'menus', 'settings'];
+  const PITCH_UY = [
+    'Hola, ¿qué tal? Soy de {agencia}.',
+    'Te preparé una muestra de carta digital para {negocio}: {menu}',
+    'Es una carta que tus clientes abren con un QR en la mesa, sin descargar nada, en español, portugués e inglés, y desde ahí te piden por WhatsApp.',
+    '¿Querés que la armemos con tus precios y tus fotos?'
+  ].join('\n');
   const DEFAULT_SETTINGS = {
     id: 'main',
-    agency: 'Mi agencia',
-    countryCode: '58',
+    agency: 'Menús Digitales UY',
+    countryCode: '598',
     currency: '$',
     googleKey: '',
     useGoogle: false,
+    pitch: PITCH_UY,
+    github: { token: '', repo: '' }
+  };
+  /* Valores por defecto de la primera versión: quien nunca los cambió recibe los nuevos. */
+  const OLD_DEFAULTS = {
+    agency: 'Mi agencia',
+    countryCode: '58',
     pitch: 'Hola, {negocio}! Soy de {agencia}. Ayudamos a negocios de {ciudad} a tener su menú digital con código QR: sus clientes lo ven en el celular sin descargar nada y ustedes cambian precios cuando quieran. ¿Les puedo mostrar un ejemplo hecho para ustedes?'
   };
+
+  function migrateSettings(s) {
+    const out = Object.assign({}, DEFAULT_SETTINGS, s || {});
+    for (const k of Object.keys(OLD_DEFAULTS)) if (out[k] === OLD_DEFAULTS[k]) out[k] = DEFAULT_SETTINGS[k];
+    out.github = Object.assign({ token: '', repo: '' }, out.github || {});
+    return out;
+  }
+
+  /* Copia del respaldo sin la clave de GitHub: la clave no sale del dispositivo. */
+  function stripSecrets(data) {
+    const out = Object.assign({}, data);
+    out.settings = (data.settings || []).map(row => Object.assign({}, row, row.github ? { github: Object.assign({}, row.github, { token: '' }) } : {}));
+    return out;
+  }
+
 
   const idb = () => (typeof indexedDB !== 'undefined' ? indexedDB : root.indexedDB);
   const done = req => new Promise((ok, fail) => {
@@ -65,5 +93,5 @@
     return store;
   }
 
-  return { openStore, DEFAULT_SETTINGS };
+  return { openStore, DEFAULT_SETTINGS, migrateSettings, stripSecrets };
 });

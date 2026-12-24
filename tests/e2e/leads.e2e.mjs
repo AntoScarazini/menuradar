@@ -10,7 +10,7 @@ try {
   await page.evaluate(async () => {
     const now = Date.now();
     await MR.app.store.put('prospects', { id: 'osm:node/1', source: 'osm', name: 'Café <b>Sol</b>', cat: 'cafeteria', lat: -22.74, lon: -45.59,
-      address: 'Rua 1, Campos do Jordão', phone: '0414-123 4567', website: '', hasWebsite: false, hours: '', cuisine: '', rating: null, reviews: null,
+      address: 'Rua 1, Campos do Jordão', phone: '094 123 456', website: '', hasWebsite: false, hours: '', cuisine: '', rating: null, reviews: null,
       score: 85, level: 'alto', reasons: ['Sin web propia'], status: 'nuevo', notes: '', savedAt: now, updatedAt: now, menuId: null });
     await MR.app.store.put('prospects', { id: 'osm:node/2', source: 'osm', name: 'Pizzaria Dois', cat: 'restaurante', lat: -22.75, lon: -45.6,
       address: '', phone: '', website: 'https://x.org', hasWebsite: true, hours: '', cuisine: '', rating: null, reviews: null,
@@ -21,7 +21,7 @@ try {
   check(await page.locator('.lead').count() === 2, 'dos prospectos');
   const card = page.locator('.lead[data-id="osm:node/1"]');
   check((await card.locator('h3').textContent()) === 'Café <b>Sol</b>', 'nombre se ve literal, sin HTML');
-  check((await card.locator('a.lead-wa').getAttribute('href')).startsWith('https://wa.me/584141234567?text='), 'WhatsApp con código de país');
+  check((await card.locator('a.lead-wa').getAttribute('href')).startsWith('https://wa.me/59894123456?text='), 'WhatsApp con código de país');
   check(await page.locator('.lead[data-id="osm:node/2"] a.lead-wa').count() === 0, 'sin teléfono no hay botón de WhatsApp');
 
   await card.locator('select.stage').selectOption('contactado');

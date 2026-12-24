@@ -43,11 +43,14 @@
     return parts.length > 1 ? parts[parts.length - 1] : 'tu zona';
   }
 
-  function pitchText(b, settings) {
-    return String(settings.pitch || '')
+  /* {menu} es el enlace del menú de muestra publicado; sin enlace, su línea se quita. */
+  function pitchText(b, settings, opts = {}) {
+    const text = String(settings.pitch || '')
       .split('{negocio}').join(b.name || '')
       .split('{agencia}').join(settings.agency || '')
       .split('{ciudad}').join(cityOf(b));
+    if (opts.menuUrl) return text.split('{menu}').join(opts.menuUrl);
+    return text.split('\n').filter(line => !line.includes('{menu}')).join('\n');
   }
 
   return { normalizePhone, waLink, pitchText };

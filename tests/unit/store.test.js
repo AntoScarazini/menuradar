@@ -1,7 +1,7 @@
 require('fake-indexeddb/auto');
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { openStore, DEFAULT_SETTINGS } = require('../../js/core/store.js');
+const { openStore, DEFAULT_SETTINGS, migrateSettings, stripSecrets } = require('../../js/core/store.js');
 
 test('put, get, all y del en prospectos', async () => {
   const s = await openStore('t-crud');
@@ -41,6 +41,32 @@ test('importAll rechaza un respaldo de otra versión', async () => {
 
 test('ajustes por defecto', () => {
   assert.equal(DEFAULT_SETTINGS.id, 'main');
-  assert.equal(DEFAULT_SETTINGS.countryCode, '58');
-  assert.ok(DEFAULT_SETTINGS.pitch.includes('{negocio}'));
+  assert.equal(DEFAULT_SETTINGS.countryCode, '598');
+  assert.equal(DEFAULT_SETTINGS.agency, 'Menús Digitales UY');
+  assert.deepEqual(DEFAULT_SETTINGS.github, { token: '', repo: '' });
+  assert.ok(DEFAULT_SETTINGS.pitch.includes('{negocio}') && DEFAULT_SETTINGS.pitch.includes('{menu}'));
+});
+
+const OLD_PITCH = 'Hola, {negocio}! Soy de {agencia}. Ayudamos a negocios de {ciudad} a tener su menú digital con código QR: sus clientes lo ven en el celular sin descargar nada y ustedes cambian precios cuando quieran. ¿Les puedo mostrar un ejemplo hecho para ustedes?';
+
+test('migrateSettings cambia los valores viejos por defecto a los de Uruguay', () => {
+  const s = migrateSettings({ id: 'main', agency: 'Mi agencia', countryCode: '58', pitch: OLD_PITCH });
+  assert.equal(s.agency, 'Menús Digitales UY');
+  assert.equal(s.countryCode, '598');
+  assert.equal(s.pitch, DEFAULT_SETTINGS.pitch);
+});
+
+test('migrateSettings respeta lo que se cambió a mano y completa github', () => {
+  const s = migrateSettings({ id: 'main', agency: 'Pepe', countryCode: '54', pitch: 'Hola {negocio}' });
+  assert.equal(s.agency, 'Pepe');
+  assert.equal(s.countryCode, '54');
+  assert.equal(s.pitch, 'Hola {negocio}');
+  assert.deepEqual(s.github, { token: '', repo: '' });
+});
+
+test('stripSecrets quita la clave de GitHub del respaldo sin tocar el original', () => {
+  const data = { version: 1, settings: [{ id: 'main', github: { token: 'ghp_x', repo: 'a/b' } }] };
+  const out = stripSecrets(data);
+  assert.deepEqual(out.settings[0].github, { token: '', repo: 'a/b' });
+  assert.equal(data.settings[0].github.token, 'ghp_x');
 });
